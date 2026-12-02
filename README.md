@@ -6,7 +6,7 @@
 - Support: saleho129@gmail.com
 - Publishing branch: main
 - GitHub Pages source: /docs
-- Approved policy effective date for this release: 2026-11-25. Confirm the actual publication date when deploying; update it if deployment occurs on a different date.
+- Terms effective date: 2026-11-25. Privacy policy last updated: 2026-11-27.
 
 ## Build and validate
 
@@ -40,9 +40,17 @@ The website includes no advertising, analytics, tracking scripts, forms, cookies
 
 ## Scope
 
-This repository contains only the portal source, approved policies, original symbolic SVG artwork, and licensed website fonts. It does not include Mushaf pages or text datasets, application APK/AAB packages, private application source archives, or signing keys.
+This repository contains only the portal source, policies, original symbolic SVG artwork, and licensed website fonts. The Android APK is distributed as a GitHub Release asset, not committed to the website or stored in `docs/`. Signing keys are never uploaded.
 
-The policies describe app version 2.19.0, build 22. Network review has included read-only package inspection and direct HTTPS endpoint probes; it has not captured every Android runtime request. Actual app traffic review, Google Play Data safety declarations, target-age/Families review, verification of Mushaf distribution rights, and adding the policy link inside the app remain separate app-release work. Publishing this website does not publish or certify the app.
+The privacy policy describes app behavior rather than a fixed version number. Verify the policy whenever the app's data practices change. Content distribution rights and Google Play review are separate from this website deployment.
+
+## Direct Android release
+
+`release.mjs` is the single source for the displayed version, build, date, size, SHA-256, direct APK URL, and future Google Play link. The shared URL is `https://github.com/SalehAliAbuBaker/apps-portal/releases/latest/download/Mushaf_Abi_Amer.apk`.
+
+For each future version, verify the release APK's package ID (`org.mushaf.duri.madinah`), increasing versionCode, and original app-signing certificate SHA-256 (`1bb24dfa7549bdd7c9515bf45df2d14ab18bde0343cbd626ff25a13a26956efe`). Upload the signed APK as the asset `Mushaf_Abi_Amer.apk` on a normal, non-prerelease GitHub Release. Recalculate file size and SHA-256, update `release.mjs`, then run `npm run build` and `npm run check` and publish the resulting source and `docs/` together. Test the public download and compare its SHA-256 to `release.mjs`.
+
+Do not substitute a Play upload-key-signed APK; that certificate would prevent direct updates of existing APK installs. Set `release.playUrl` after the Google Play listing becomes publicly available to add a separate store button.
 
 ## GitHub Pages
 

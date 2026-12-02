@@ -3,7 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {server} from './preview.mjs';
 import assert from 'node:assert/strict';
-import {meta} from './content.mjs';
+import {meta, release} from './content.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url)), docs=path.join(root,'docs');
 const files=fs.readdirSync(docs,{recursive:true}).filter(f=>fs.statSync(path.join(docs,f)).isFile());
 const pages=files.filter(f=>f.endsWith('.html'));
@@ -14,7 +14,8 @@ for(const f of pages){
  assert.match(html,/<meta name="viewport"/i,f);
  if(!meta.draft){
   assert.doesNotMatch(html,/مسودة|مسودات|Local review version|Final proposed wording|not been published|noindex/i,f);
-  if(/mushaf[\\/]privacy|mushaf[\\/]terms/.test(f))assert.ok(html.includes(meta.effectiveDate),f);
+  if(/mushaf[\\/]privacy/.test(f))assert.ok(html.includes('2026-11-27'),f);
+  if(/mushaf[\\/]terms/.test(f))assert.ok(html.includes(meta.effectiveDate),f);
  }
  assert.doesNotMatch(html,/<(?:script|iframe|form)\b/i,`Unexpected collection or active content: ${f}`);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
@@ -43,6 +44,13 @@ for(const f of pages){
  }
 }
 assert.equal(pages.length,12);
+for(const lang of ['ar','en']){
+ const html=fs.readFileSync(path.join(docs,lang,'mushaf','index.html'),'utf8');
+ assert.ok(html.includes(release.url),`${lang}: missing direct APK URL`);
+ assert.ok(html.includes(release.version),`${lang}: missing release version`);
+ assert.ok(html.includes(release.updated),`${lang}: missing update date`);
+ assert.ok(html.includes((release.sizeBytes/1000000).toFixed(1)+' MB'),`${lang}: missing APK size`);
+}
 assert.ok(!files.some(f=>/\.(apk|aab|jks|pdf|zip|mp3|ttf)$/i.test(f)));
 const css=fs.readFileSync(path.join(docs,'assets/style.css'),'utf8');
 assert.match(css,/@media\(max-width:680px\)/);
