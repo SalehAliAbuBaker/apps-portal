@@ -44,12 +44,20 @@ for(const f of pages){
  }
 }
 assert.equal(pages.length,12);
+const imageNames=['mushaf-icon.png','mushaf-reading.png','mushaf-settings.png','mushaf-recitation.png'];
+for(const name of imageNames){
+ const source=fs.readFileSync(path.join(root,'images',name));
+ const deployed=fs.readFileSync(path.join(docs,'assets','images',name));
+ assert.equal(source.subarray(0,8).toString('hex'),'89504e470d0a1a0a',`${name}: invalid PNG`);
+ assert.ok(source.equals(deployed),`${name}: image copy changed`);
+}
 for(const lang of ['ar','en']){
  const html=fs.readFileSync(path.join(docs,lang,'mushaf','index.html'),'utf8');
  assert.ok(html.includes(release.url),`${lang}: missing direct APK URL`);
  assert.ok(html.includes(release.version),`${lang}: missing release version`);
  assert.ok(html.includes(release.updated),`${lang}: missing update date`);
  assert.ok(html.includes((release.sizeBytes/1000000).toFixed(1)+' MB'),`${lang}: missing APK size`);
+ for(const name of imageNames)assert.ok(html.includes(`images/${name}`),`${lang}: missing image ${name}`);
 }
 assert.ok(!files.some(f=>/\.(apk|aab|jks|pdf|zip|mp3|ttf)$/i.test(f)));
 const css=fs.readFileSync(path.join(docs,'assets/style.css'),'utf8');
@@ -69,17 +77,17 @@ let port;
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
  port=server.address().port;
- for(const f of [...pages,'assets/style.css','assets/favicon.svg',...fontFiles]){
+ for(const f of [...pages,'assets/style.css','assets/favicon.svg',...fontFiles,...imageNames.map(name=>'assets/images/'+name)]){
   const p=f.replaceAll('\\','/').replace(/index\.html$/,'');
   const response=await fetch(`http://127.0.0.1:${port}/apps-portal/${p}`);
   assert.equal(response.status,200,`HTTP check ${p}`);
-  const type=f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':f.endsWith('.woff2')?'font/woff2':'image/svg+xml';
+  const type=f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':f.endsWith('.woff2')?'font/woff2':f.endsWith('.png')?'image/png':'image/svg+xml';
   assert.ok(response.headers.get('content-type')?.includes(type),p);
   await response.text();
  }
  assert.equal((await fetch(`http://127.0.0.1:${port}/apps-portal/missing-page`)).status,404);
 }finally{await new Promise(resolve=>server.close(resolve));}
 const qaFile=path.join(root,'qa','browser-review.json');
-const summary={htmlPages:pages.length,localLinksChecked:links,httpChecks:21,build:'passed',font:'Tajawal; local WOFF2; weights 400, 500, 700; OFL included',browserVisualQA:fs.existsSync(qaFile)?'See qa/browser-review.json':'See development review record',publication:meta.draft?'local draft':'approved for publication; live deployment verified separately',effectiveDate:meta.effectiveDate};
+const summary={htmlPages:pages.length,localLinksChecked:links,httpChecks:25,build:'passed',font:'Tajawal; local WOFF2; weights 400, 500, 700; OFL included',browserVisualQA:fs.existsSync(qaFile)?'See qa/browser-review.json':'See development review record',publication:meta.draft?'local draft':'approved for publication; live deployment verified separately',effectiveDate:meta.effectiveDate};
 fs.writeFileSync(path.join(root,'verification.json'),JSON.stringify(summary,null,2)+'\n');
 console.log(JSON.stringify(summary,null,2));

@@ -65,3 +65,16 @@
 .release-details b{font-weight:700;color:var(--green)}
 .release-free{font-weight:700;color:var(--green);margin:0}
 @media(max-width:680px){.app-hero .direct-download{width:100%}}
+.mushaf-card-icon{background:#fff8ef!important;padding:0!important;overflow:hidden;border:1px solid #e9d9c5}
+.mushaf-card-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.mushaf-art-approved{background:#fff8ef;border:1px solid #e9d9c5;padding:0;overflow:hidden;transform:none;box-shadow:18px 18px 0 #e7f1eb}
+.mushaf-art-approved img{display:block;width:100%;height:100%;object-fit:cover}
+.mushaf-gallery{margin-block:60px 36px}
+.mushaf-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.mushaf-gallery-card{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--soft)}
+.mushaf-gallery-card a{display:grid;place-items:center;height:440px;padding:16px;background:#f6f4ed}
+.mushaf-gallery-card img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 8px 24px #073f321c}
+.mushaf-gallery-card figcaption{padding:14px 18px;font-weight:700;color:var(--green)}
+.mushaf-gallery-wide{grid-column:1/-1}
+.mushaf-gallery-wide a{height:320px}
+@media(max-width:680px){.mushaf-art-approved{padding:0}.mushaf-gallery{margin-block:44px 24px}.mushaf-gallery-grid{grid-template-columns:1fr}.mushaf-gallery-card a{height:380px}.mushaf-gallery-wide{grid-column:auto}.mushaf-gallery-wide a{height:210px}}

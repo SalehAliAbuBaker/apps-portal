@@ -44,6 +44,10 @@ This repository contains only the portal source, policies, original symbolic SVG
 
 The privacy policy describes app behavior rather than a fixed version number. Verify the policy whenever the app's data practices change. Content distribution rights and Google Play review are separate from this website deployment.
 
+## Mushaf images
+
+The app icon in `images/mushaf-icon.png` is copied unchanged from the approved app icon at `source/approved-app-icon/mushaf-abi-amr.png` in the local app project. The reading, settings, and recitation screenshots are copied unchanged from local app QA captures. `build.mjs` copies these four images into `docs/assets/images/`; both language versions show the same screenshots with translated captions. The screenshots do not contain account identifiers or bookmark lists. Replace screenshots when the corresponding app interface materially changes.
+
 ## Direct Android release
 
 `release.mjs` is the single source for the displayed version, build, date, size, SHA-256, direct APK URL, and future Google Play link. The shared URL is `https://github.com/SalehAliAbuBaker/apps-portal/releases/latest/download/Mushaf_Abi_Amer.apk`.
