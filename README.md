@@ -71,3 +71,5 @@ In repository Settings → Pages, select Deploy from a branch, main, /docs, then
 ## Phase 2 — Store and compatible backend
 
 The `backend/worker.js` candidate is based on the archived 2026-12-07 upload-capable Worker. It adds additive D1 tables, server-side `/go` counting, source breakdown, categories, version snapshots, release notes, and full JSON export (catalog + history + stats). Catalog/history restore merges only; counters are never overwritten or replayed. Deploy only after comparing the current production Worker and backing up D1. Keep existing DB, ADMIN_SECRET and GITHUB_TOKEN bindings; do not put secret values in GitHub. The existing upload limit is 90 MiB. GitHub Pages can be deployed independently and uses the old API if the new capabilities are absent. No live Worker deployment or end-to-end validation was performed. See `backend/DEPLOY.md`.
+
+The enhanced dashboard can export `.xlsx` files without a third-party library, and offers a print layout for saving a PDF through the browser. Optional automatic refresh runs every 60 seconds while the dashboard is visible and authenticated. Reports include download clicks, not installations.
