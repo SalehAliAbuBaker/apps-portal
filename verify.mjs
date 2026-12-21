@@ -12,23 +12,22 @@ for(const f of pages){
  const html=fs.readFileSync(path.join(docs,f),'utf8');
  assert.match(html,/<!doctype html>/i, f);
  assert.match(html,/<meta name="viewport"/i,f);
- if(!meta.draft){
+ if(!meta.draft&&f!=='download/index.html'){
   assert.doesNotMatch(html,/مسودة|مسودات|Local review version|Final proposed wording|not been published|noindex/i,f);
   if(/mushaf[\\/]privacy/.test(f))assert.ok(html.includes('2026-11-27'),f);
   if(/mushaf[\\/]terms/.test(f))assert.ok(html.includes(meta.effectiveDate),f);
  }
- assert.doesNotMatch(html,/<(?:script|iframe|form)\b/i,`Unexpected collection or active content: ${f}`);
+ assert.doesNotMatch(html,/<iframe\b/i,`Unexpected iframe: ${f}`);for(const [,src] of html.matchAll(/<script[^>]*\bsrc="([^"]+)"/gi))assert.match(src,/^(?:\.\.\/)+(?:assets\/(?:download|portal-sharing|store)\.js)$/,`Unapproved script: ${f}`);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
  assert.equal(new Set(ids).size,ids.length,`Duplicate IDs in ${f}`);
  if(f.startsWith('ar')||f.startsWith('en')){
   const lang=f.startsWith('ar')?'ar':'en';
   assert.ok(html.includes(`<html lang="${lang}" dir="${lang==='ar'?'rtl':'ltr'}">`),f);
-  assert.match(html,/saleho129@gmail\.com/,f);
-  assert.match(html,/hreflang="ar"/,f);assert.match(html,/hreflang="en"/,f);
+  if(!/[/\\]app[/\\]index\.html$/.test(f)){assert.match(html,/saleho129@gmail\.com/,f);assert.match(html,/hreflang="ar"/,f);assert.match(html,/hreflang="en"/,f);}
   assert.equal((html.match(/<main\b/g)||[]).length,1,f);
   assert.equal((html.match(/<header\b/g)||[]).length,1,f);
   assert.equal((html.match(/<footer\b/g)||[]).length,1,f);
-  assert.equal((html.match(/<h1\b/g)||[]).length,1,f);
+  if(!/[/\\]app[/\\]index\.html$/.test(f))assert.equal((html.match(/<h1\b/g)||[]).length,1,f);
  }
  assert.doesNotMatch(html,/[\u0660-\u0669\u06f0-\u06f9]/,`Non-Latin digits: ${f}`);
  for(const [,ref] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
@@ -43,7 +42,7 @@ for(const f of pages){
   links++;
  }
 }
-assert.equal(pages.length,12);
+assert.equal(pages.length,15);
 const imageNames=['mushaf-icon.png','mushaf-reading.png','mushaf-settings.png','mushaf-recitation.png'];
 for(const name of imageNames){
  const source=fs.readFileSync(path.join(root,'images',name));
@@ -53,7 +52,7 @@ for(const name of imageNames){
 }
 for(const lang of ['ar','en']){
  const html=fs.readFileSync(path.join(docs,lang,'mushaf','index.html'),'utf8');
- assert.ok(html.includes(release.url),`${lang}: missing direct APK URL`);
+ assert.ok(html.includes('/download/?id=mushaf'),`${lang}: missing tracked APK URL`);
  assert.ok(html.includes(release.version),`${lang}: missing release version`);
  assert.ok(html.includes(release.updated),`${lang}: missing update date`);
  assert.ok(html.includes((release.sizeBytes/1000000).toFixed(1)+' MB'),`${lang}: missing APK size`);
@@ -88,6 +87,6 @@ try{
  assert.equal((await fetch(`http://127.0.0.1:${port}/apps-portal/missing-page`)).status,404);
 }finally{await new Promise(resolve=>server.close(resolve));}
 const qaFile=path.join(root,'qa','browser-review.json');
-const summary={htmlPages:pages.length,localLinksChecked:links,httpChecks:25,build:'passed',font:'Tajawal; local WOFF2; weights 400, 500, 700; OFL included',browserVisualQA:fs.existsSync(qaFile)?'See qa/browser-review.json':'See development review record',publication:meta.draft?'local draft':'approved for publication; live deployment verified separately',effectiveDate:meta.effectiveDate};
+const summary={htmlPages:pages.length,localLinksChecked:links,httpChecks:pages.length+2+fontFiles.length+imageNames.length,build:'passed',font:'Tajawal; local WOFF2; weights 400, 500, 700; OFL included',browserVisualQA:fs.existsSync(qaFile)?'See qa/browser-review.json':'See development review record',publication:meta.draft?'local draft':'approved for publication; live deployment verified separately',effectiveDate:meta.effectiveDate};
 fs.writeFileSync(path.join(root,'verification.json'),JSON.stringify(summary,null,2)+'\n');
 console.log(JSON.stringify(summary,null,2));
