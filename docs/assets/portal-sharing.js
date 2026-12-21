@@ -9,8 +9,8 @@
    const group=document.createElement("span");group.className="actions";group.style.cssText="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center";
    const copy=document.createElement("button");copy.type="button";copy.className="button outline";copy.textContent=label("نسخ رابط التحميل","Copy download link");
    const status=document.createElement("span");status.setAttribute("role","status");status.className="quiet";
-   copy.onclick=async()=>{try{await navigator.clipboard.writeText(u.href);status.textContent=label("تم النسخ","Copied")}catch{window.prompt(label("انسخ رابط التحميل","Copy download link"),u.href)}};
-   const wa=document.createElement("a");wa.className="button outline";wa.textContent=label("واتساب","WhatsApp");wa.href="https://wa.me/?text="+encodeURIComponent(u.href);wa.target="_blank";wa.rel="noopener noreferrer";
+   copy.onclick=async()=>{try{const share=new URL(u);share.searchParams.set('src','copy');await navigator.clipboard.writeText(share.href);status.textContent=label("تم النسخ","Copied")}catch{window.prompt(label("انسخ رابط التحميل","Copy download link"),u.href)}};
+   const wa=document.createElement("a");wa.className="button outline";wa.textContent=label("واتساب","WhatsApp");const waUrl=new URL(u);waUrl.searchParams.set('src','whatsapp');wa.href="https://wa.me/?text="+encodeURIComponent(waUrl.href);wa.target="_blank";wa.rel="noopener noreferrer";
    group.append(copy,wa,status);a.after(group);
   });
   const grid=document.querySelector(".apps-grid");
