@@ -1,4 +1,4 @@
-name: Publish Diwan iPhone web app
+name: Publish Diwan 1.2.5 Android and iPhone
 on:
   push:
     branches: [main]
@@ -23,6 +23,59 @@ jobs:
           curl --fail --location --retry 3 'https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-diwan_alhaddad-1.1.3/diwan_alhaddad-1.1.3-24b2a446-f470-4157-a300-3ea2488219e9.apk' -o /tmp/diwan.apk
           echo '66503ca6920643edc0c36308b945f205e5b5e6b35901060ede38597cc048f21d  /tmp/diwan.apk' | sha256sum -c -
           python -m pip install pillow
+      - name: Reconstruct and verify exact signed Android 1.2.5
+        run: |
+          python - <<'PY'
+          import json,zipfile,struct,io,base64,hashlib,zlib
+          from pathlib import Path
+          src=Path('/tmp/diwan.apk')
+          with zipfile.ZipFile(src) as z:
+              s=z.read('assets/index.html').decode()
+              i=s.index('const TEXTBOOK=')+len('const TEXTBOOK='); data,n=json.JSONDecoder().raw_decode(s[i:]); pub=data.pop('1'); intro=data['2']; intro['pages']+=pub['pages']; s=s[:i]+json.dumps(data,ensure_ascii=False,separators=(',',':'))+s[i+n:]
+              s=s.replace('const ALLOWED=[2, 1,','const ALLOWED=[2,',1)
+              s=s.replace('const owner=p=>ALLOWED.find','const owner=p=>[3,7,8,9].includes(p)?2:ALLOWED.find',1)
+              s=s.replace('S.fav=S.fav.filter(allowed);','S.fav=[...new Set(S.fav.map(i=>i===1?2:i))].filter(allowed);if(S.last?.i===1)S.last.i=2;if(S.marks?.[1]){if(!S.marks[2])S.marks[2]={...S.marks[1],i:2};delete S.marks[1]}',1)
+              s=s.replace('((i===2)?\'<div class="section intro-label">المقدمة</div>\':','((i===2)?\'\':',1)
+              needle='BT<div class="text-prose" id="intro-DS{n}-DS{j}">DS{q?highlighted(t,q):esc(displayText(t))}</div>BT'.replace('BT',chr(96)).replace('DS',chr(36))
+              repl='BT<div class="text-proseDS{selected===2&&n===3&&t.trim()===\'كلمة الناشر\'?\' publisher-heading\':\'\'}DS{selected===2&&n===3&&j===pg.text.split(/\\n+/).filter(Boolean).length-1?\' publisher-signature\':\'\'}" id="intro-DS{n}-DS{j}">DS{q?highlighted(t,q):esc(displayText(t))}</div>BT'.replace('BT',chr(96)).replace('DS',chr(36))
+              assert s.count(needle)==1;s=s.replace(needle,repl)
+              s=s.replace('</style>','\n.publisher-heading{font-weight:bold;text-align:center;color:var(--accent2);font-size:1.35em!important;margin:16px 0 12px}.publisher-signature{text-align:left;color:var(--accent2);font-weight:bold}.text-reader .page[data-p="3"]{border-top:1px solid var(--border);margin-top:24px;padding-top:18px}\n</style>',1)
+              s=s.replace('1.2.4','1.2.5').replace('الجديد: اعتماد خط المجيد القرآني وحجم 125% افتراضيًا، مع إمكانية تخصيص العرض.','الجديد: دمج كلمة الناشر في المقدمة، مع الحفاظ على خيارات القراءة.').replace('كلمة السيد الخرد محفوظة بصور من المصدر الأصلي حتى يتوفر تفريغها النصي.','كلمة الناشر مدرجة نصيًا في صفحة المقدمة.')
+              assert hashlib.sha256(s.encode()).hexdigest()=='bdd399e563e10a969bc0303daf6415c9bc1bb26a203bb595999dbe43d88b16c6'
+              a=bytearray(z.read('AndroidManifest.xml')); before='1.2.4'.encode('utf-16le');after='1.2.5'.encode('utf-16le');assert a.count(before)==1;a[:]=a.replace(before,after)
+              u32=lambda b,o:struct.unpack_from('<I',b,o)[0]
+              p=8;ids=[];changed=False
+              while p<len(a):
+                  typ,hs,size=struct.unpack_from('<HHI',a,p);assert size>=hs>=8
+                  if typ==0x180:ids=list(struct.unpack_from('<'+'I'*((size-hs)//4),a,p+hs))
+                  if typ==0x102:
+                      ext=p+hs;start,sz,cnt=struct.unpack_from('<HHH',a,ext+8)
+                      for j in range(cnt):
+                          off=ext+start+j*sz;name=u32(a,off+4)
+                          if name<len(ids) and ids[name]==0x0101021b:
+                              vc=u32(a,off+16);struct.pack_into('<I',a,off+16,vc+1);changed=True
+                  p+=size
+              assert changed
+              buf=io.BytesIO()
+              with zipfile.ZipFile(buf,'w') as out:
+                  for item in z.infolist():
+                      content=bytes(a) if item.filename=='AndroidManifest.xml' else s.encode() if item.filename=='assets/index.html' else z.read(item.filename)
+                      item.extra=b''
+                      if item.compress_type==0:
+                          off=buf.tell()+30+len(item.filename.encode());extra=(-off)%4
+                          if extra:item.extra=struct.pack('<HH',0xd935,extra)+b'\0'*extra
+                      out.writestr(item,content)
+          raw=buf.getvalue()
+          e=raw.rfind(b'PK\x05\x06');cd=struct.unpack_from('<I',raw,e+16)[0]
+          block=base64.b64decode('mgUAAAAAAAB6BQAAAAAAABqHCXFyBQAAbgUAADADAAAsAAAAKAAAAAMBAAAgAAAAJei9mOhGWP9Z8UyU6kcy9D6M1pYKcJrLW5HbalIomkr4AgAA9AIAADCCAvAwggHYoAMCAQICFD6bIHgdRI8lBH73ZDZ4iKXaGiINMA0GCSqGSIb3DQEBCwUAMDExLzAtBgNVBAMMJlNhbGVoIEFsaSBBbC1LaGF0ZWViIC0gRGl3YW4gQWwgSGFkZGFkMCAXDTI2MTIyMDEzNDMwM1oYDzIwNTQwNTA4MTM0MzAzWjAxMS8wLQYDVQQDDCZTYWxlaCBBbGkgQWwtS2hhdGVlYiAtIERpd2FuIEFsIEhhZGRhZDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAJK4YQeoTryYPYgfGnehUanHHqpEmqINkwWfOb97fp564hLUPxyzwX7MN8ag3TBEe0zhiLWltRhfLBHoXa5PYHZCTm6QNpU8dvbCzQDrqrxgvNx21Ki+Crn4/jcoCcg7YJewXZgY6Y0aqokug0lipnHxut9k1Uc6g8wbj6ipySbcXvaOqogOBU4fNKx9SAPF8bwz0Ma3+Hh6efKuUkLvpS6/aIfp85Jg0DjCsIgfgtUK2Ivg76aXl18EIJ/O4JlwF/qaDySiUWPAVSe0vDPtFP1+4GjXQNEwysnJ4SSAwVgMFJd8nF+1alrDr1m8FiyhJ9I3A3ZhcvT0rba7cZrup3MCAwEAATANBgkqhkiG9w0BAQsFAAOCAQEASOh3kWUkrVQAj0GDONsOoJOUNywdZE28va6/CslLI1VC+fAMj9W+eU8Geqekp4CyzyC5wu58Bse+y+9oajIQ4PDttmf7lvjSEs8b2G8mbyuEXCDvPt+ZtIshVqcwmvS75lv6ZmO0leWuATDKeeO/c9axP8z4OuMVISKFosZzwHff4Wx+Beauf7/bS7FHTPBXqHCGDPPsNKXNJ7qMEHBwcQIqEyjQf1TyocyXhZUXQPPCLJ5qU9vdHmVAZ8YhN0xZynjjockMcYK6sR5H5rz3VvsugqJtEfVJ1f1uY1WwB6QA6sok1RkSE4H6UvOW487Yaej/dIPd/cKpckhXVxxIXgAAAAAMAQAACAEAAAMBAAAAAQAAib0MUx8h9Q7xDS91OemNubn0rUopMwYCgtXULmQ+n32xDNUOmj3t+nyQBPzq5WruUAtcM7nq5fLJP5aVF0kz4vFtpm3ffATgPzgq59fr5LYVr/5L6sEyTjRRFcxY6j1UBNLDTS9ZQB414mUixtVmbeggpG2Qj693NAe5iD9iWVc4nBw//Neg/qYVPBOl+0d3kZrz0v2H0Uh9czy3r47Wyx4444okizElP47E1GL1yq9S5aLNItO8D/Av+E+xRrS10SKjeJ1H2x3IPGYPO9L5cNGq7V9yVpr49SwL37/koaGwiNUjuHQT1TkG1YfuSKjuk+/oWXU0Be0EgFqIF9Or2CYBAAAwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCSuGEHqE68mD2IHxp3oVGpxx6qRJqiDZMFnzm/e36eeuIS1D8cs8F+zDfGoN0wRHtM4Yi1pbUYXywR6F2uT2B2Qk5ukDaVPHb2ws0A66q8YLzcdtSovgq5+P43KAnIO2CXsF2YGOmNGqqJLoNJYqZx8brfZNVHOoPMG4+oqckm3F72jqqIDgVOHzSsfUgDxfG8M9DGt/h4ennyrlJC76Uuv2iH6fOSYNA4wrCIH4LVCtiL4O+ml5dfBCCfzuCZcBf6mg8kolFjwFUntLwz7RT9fuBo10DRMMrJyeEkgMFYDBSXfJxftWpaw69ZvBYsoSfSNwN2YXL09K22u3Ga7qdzAgMBAAGaBQAAAAAAAEFQSyBTaWcgQmxvY2sgNDI=')
+          end=bytearray(raw[e:]);struct.pack_into('<I',end,16,cd+len(block));final=raw[:cd]+block+raw[cd:e]+end
+          expected='333ebfb5069861fa78badf34f3dcd7119cf4c9c0e22a94c9209f24ef552753e9'
+          actual=hashlib.sha256(final).hexdigest()
+          print('zlib',zlib.ZLIB_RUNTIME_VERSION,'SHA256',actual)
+          assert actual==expected,'Reconstructed APK must exactly match the signed original'
+          src.write_bytes(final)
+          dest=Path('docs/downloads/Diwan-Al-Haddad-1.2.5.apk');dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(final)
+          PY
       - name: Build the standalone iPhone web application
         run: |
           python - <<'PY'
@@ -54,7 +107,7 @@ jobs:
           (out/'index.html').write_text(html,encoding='utf-8')
           manifest={'id':'./','name':'ديوان الإمام الحداد','short_name':'ديوان الحداد','lang':'ar','dir':'rtl','start_url':'./','scope':'./','display':'standalone','background_color':'#fff9ef','theme_color':'#58351d','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':'any'} for n in [192,512]]}
           (out/'manifest.webmanifest').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-          (out/'sw.js').write_text("""const CACHE='diwan-ios-1.2.4-r1';const BASE=self.registration.scope;const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+          (out/'sw.js').write_text("""const CACHE='diwan-ios-1.2.5-r1';const BASE=self.registration.scope;const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
           self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS);await self.skipWaiting()})()));
           self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('diwan-ios-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
           self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!r.url.startsWith(BASE))return;if(r.mode==='navigate'){event.respondWith((async()=>{try{const response=await fetch(r);if(response.ok){const c=await caches.open(CACHE);await c.put(new URL('index.html',BASE),response.clone());return response}}catch(e){}return await caches.match(new URL('index.html',BASE))||Response.error()})());return}event.respondWith((async()=>await caches.match(r)||await fetch(r))())});
@@ -78,6 +131,21 @@ jobs:
                       assert detail_old in s,p
                       s=s.replace(detail_old,detail_new)
               p.write_text(s,encoding='utf-8')
+          # Override only the Diwan catalogue version and download URL; keep all other API fields and apps.
+          override="if(a.id==='diwan_alhaddad'){a.version='1.2.5';a.size='1.7 MB';a.download='https://salehaliabubaker.github.io/apps-portal/downloads/Diwan-Al-Haddad-1.2.5.apk';}"
+          for p in [Path('docs/ar/index.html'),Path('docs/en/index.html'),Path('docs/ar/app/index.html'),Path('docs/en/app/index.html'),generator]:
+              s=p.read_text(encoding='utf-8')
+              if p==generator or p.parent.name in ('ar','en'):
+                  marker='for(const a of apps){'
+                  assert marker in s,p
+                  if marker+override not in s:s=s.replace(marker,marker+override)
+              if p==generator or p.parent.name=='app':
+                  marker='if(!a)throw Error();'
+                  assert marker in s,p
+                  if marker+override not in s:s=s.replace(marker,marker+override)
+              p.write_text(s,encoding='utf-8')
+          install=out/'INSTALL.txt'
+          if install.exists():install.write_text(install.read_text(encoding='utf-8').replace('1.2.4','1.2.5'),encoding='utf-8')
           if subprocess.run(['node','--check',str(generator)],capture_output=True).returncode:
               generator.write_bytes(original_generator)
               print('Original site generator preserved; links applied directly to the deployed HTML.')
@@ -91,8 +159,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/diwan-ios docs/ar/index.html docs/en/index.html docs/ar/app/index.html docs/en/app/index.html build.mjs
+          git add docs/diwan-ios docs/downloads/Diwan-Al-Haddad-1.2.5.apk docs/ar/index.html docs/en/index.html docs/ar/app/index.html docs/en/app/index.html build.mjs
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish Diwan Al-Haddad 1.2.4 for iPhone and iPad'
+            git commit -m 'Publish verified Diwan 1.2.5 Android and iPhone'
             git push origin main
           fi
