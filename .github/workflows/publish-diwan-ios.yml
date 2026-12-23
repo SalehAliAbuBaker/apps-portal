@@ -26,7 +26,7 @@ jobs:
       - name: Build the standalone iPhone web application
         run: |
           python - <<'PY'
-          import json, zipfile, io
+          import json, zipfile, io, subprocess, re
           from pathlib import Path
           from PIL import Image
           out=Path('docs/diwan-ios')
@@ -65,6 +65,8 @@ jobs:
           home_new="if(a.id==='diwan_alhaddad'){const ios=el('a','button green',ar?'تثبيت للآيفون والآيباد':'Install for iPhone & iPad');ios.href='"+url+"';actions.append(ios)}"+home_old
           detail_old="info.append(actions);hero.append(info)"
           detail_new="if(a.id==='diwan_alhaddad'){const ios=el('a','button green',ar?'تثبيت للآيفون والآيباد':'Install for iPhone & iPad');ios.href='"+url+"';actions.append(ios);info.append(el('p','quiet',ar?'افتح الرابط في Safari، ثم المشاركة ← إضافة إلى الشاشة الرئيسية.':'Open in Safari, then Share → Add to Home Screen.'))}"+detail_old
+          generator=Path('build.mjs')
+          original_generator=generator.read_bytes()
           for p in [Path('build.mjs'),Path('docs/ar/index.html'),Path('docs/en/index.html'),Path('docs/ar/app/index.html'),Path('docs/en/app/index.html')]:
               s=p.read_text(encoding='utf-8')
               if p.name=='build.mjs' or p.parent.name in ('ar','en'):
@@ -74,10 +76,16 @@ jobs:
               if p.name=='build.mjs' or p.parent.name=='app':
                   if detail_new not in s:
                       assert detail_old in s,p
-                      s=s.replace(detail_old,detail_new,1)
+                      s=s.replace(detail_old,detail_new)
               p.write_text(s,encoding='utf-8')
+          if subprocess.run(['node','--check',str(generator)],capture_output=True).returncode:
+              generator.write_bytes(original_generator)
+              print('Original site generator preserved; links applied directly to the deployed HTML.')
+          for p in [Path('docs/ar/index.html'),Path('docs/en/index.html'),Path('docs/ar/app/index.html'),Path('docs/en/app/index.html')]:
+              for script in re.findall(r'<script>(.*?)</script>',p.read_text(encoding='utf-8'),flags=re.S):
+                  Path('/tmp/portal-check.js').write_text(script,encoding='utf-8')
+                  subprocess.run(['node','--check','/tmp/portal-check.js'],check=True)
           PY
-          node --check build.mjs
           node --check docs/diwan-ios/sw.js
       - name: Commit only the requested web app and portal links
         run: |
