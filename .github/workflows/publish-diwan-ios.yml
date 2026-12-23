@@ -1,0 +1,90 @@
+name: Publish Diwan iPhone web app
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-diwan-ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-diwan-ios
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch the exact approved Android release
+        run: |
+          curl --fail --location --retry 3 'https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-diwan_alhaddad-1.1.3/diwan_alhaddad-1.1.3-24b2a446-f470-4157-a300-3ea2488219e9.apk' -o /tmp/diwan.apk
+          echo '66503ca6920643edc0c36308b945f205e5b5e6b35901060ede38597cc048f21d  /tmp/diwan.apk' | sha256sum -c -
+          python -m pip install pillow
+      - name: Build the standalone iPhone web application
+        run: |
+          python - <<'PY'
+          import json, zipfile, io
+          from pathlib import Path
+          from PIL import Image
+          out=Path('docs/diwan-ios')
+          out.mkdir(parents=True,exist_ok=True)
+          with zipfile.ZipFile('/tmp/diwan.apk') as z:
+              html=z.read('assets/index.html').decode('utf-8')
+              icon=Image.open(io.BytesIO(z.read('res/mipmap/ic_launcher.png'))).convert('RGBA')
+              for n in [192,512]:
+                  icon.resize((n,n),Image.Resampling.LANCZOS).save(out/f'icon-{n}.png')
+              for name in z.namelist():
+                  if name.startswith('assets/font-licenses/') and name.endswith('.txt'):
+                      p=out/'font-licenses'/Path(name).name
+                      p.parent.mkdir(exist_ok=True)
+                      p.write_bytes(z.read(name))
+          assert 'user-scalable=yes"' in html and '</head>' in html and '</body>' in html
+          html=html.replace('user-scalable=yes"','user-scalable=yes,viewport-fit=cover"',1)
+          head='''<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="ديوان الحداد"><style>
+          body{-webkit-text-size-adjust:100%;text-size-adjust:100%}header{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-inline:max(8px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}nav{padding-bottom:env(safe-area-inset-bottom,0px)}.modal-wrap{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}#restoreNav{bottom:calc(14px + env(safe-area-inset-bottom,0px))}.progress{top:var(--head-height,57px)}#offline-status{position:fixed;bottom:calc(54px + env(safe-area-inset-bottom,0px));inset-inline:12px;z-index:35;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:8px 12px;text-align:center;font-size:12px;box-shadow:var(--shadow)}
+          </style>'''
+          html=html.replace('</head>',head+'</head>',1)
+          tail='''<script>
+          if('serviceWorker' in navigator){const notice=document.createElement('div');notice.id='offline-status';notice.setAttribute('role','status');notice.textContent='جارٍ تجهيز القراءة دون إنترنت…';document.body.appendChild(notice);function done(t){notice.textContent=t;setTimeout(()=>notice.remove(),4500)}navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>done('تم تجهيز القراءة دون إنترنت')).catch(()=>done('تعذّر تجهيز القراءة دون إنترنت. أعد فتح التطبيق عند توفر الاتصال.'));}
+          </script>'''
+          html=html.replace('</body>',tail+'</body>',1)
+          (out/'index.html').write_text(html,encoding='utf-8')
+          manifest={'id':'./','name':'ديوان الإمام الحداد','short_name':'ديوان الحداد','lang':'ar','dir':'rtl','start_url':'./','scope':'./','display':'standalone','background_color':'#fff9ef','theme_color':'#58351d','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':'any'} for n in [192,512]]}
+          (out/'manifest.webmanifest').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+          (out/'sw.js').write_text("""const CACHE='diwan-ios-1.2.4-r1';const BASE=self.registration.scope;const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+          self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS);await self.skipWaiting()})()));
+          self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('diwan-ios-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+          self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||!r.url.startsWith(BASE))return;if(r.mode==='navigate'){event.respondWith((async()=>{try{const response=await fetch(r);if(response.ok){const c=await caches.open(CACHE);await c.put(new URL('index.html',BASE),response.clone());return response}}catch(e){}return await caches.match(new URL('index.html',BASE))||Response.error()})());return}event.respondWith((async()=>await caches.match(r)||await fetch(r))())});
+          """,encoding='utf-8')
+          # Preserve the dynamic catalogue and existing Android links. Update both rendered pages and their generator.
+          url='https://salehaliabubaker.github.io/apps-portal/diwan-ios/'
+          home_old="if(!actions.childNodes.length)actions.append"
+          home_new="if(a.id==='diwan_alhaddad'){const ios=el('a','button green',ar?'تثبيت للآيفون والآيباد':'Install for iPhone & iPad');ios.href='"+url+"';actions.append(ios)}"+home_old
+          detail_old="info.append(actions);hero.append(info)"
+          detail_new="if(a.id==='diwan_alhaddad'){const ios=el('a','button green',ar?'تثبيت للآيفون والآيباد':'Install for iPhone & iPad');ios.href='"+url+"';actions.append(ios);info.append(el('p','quiet',ar?'افتح الرابط في Safari، ثم المشاركة ← إضافة إلى الشاشة الرئيسية.':'Open in Safari, then Share → Add to Home Screen.'))}"+detail_old
+          for p in [Path('build.mjs'),Path('docs/ar/index.html'),Path('docs/en/index.html'),Path('docs/ar/app/index.html'),Path('docs/en/app/index.html')]:
+              s=p.read_text(encoding='utf-8')
+              if p.name=='build.mjs' or p.parent.name in ('ar','en'):
+                  if home_new not in s:
+                      assert home_old in s,p
+                      s=s.replace(home_old,home_new,1)
+              if p.name=='build.mjs' or p.parent.name=='app':
+                  if detail_new not in s:
+                      assert detail_old in s,p
+                      s=s.replace(detail_old,detail_new,1)
+              p.write_text(s,encoding='utf-8')
+          PY
+          node --check build.mjs
+          node --check docs/diwan-ios/sw.js
+      - name: Commit only the requested web app and portal links
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/diwan-ios docs/ar/index.html docs/en/index.html docs/ar/app/index.html docs/en/app/index.html build.mjs
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish Diwan Al-Haddad 1.2.4 for iPhone and iPad'
+            git push origin main
+          fi
