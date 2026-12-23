@@ -1,0 +1,8 @@
+ديوان الإمام الحداد — الإصدار 1.2.4
+
+افتح الرابط https://salehaliabubaker.github.io/apps-portal/diwan-ios/ في Safari.
+اضغط المشاركة، ثم إضافة إلى الشاشة الرئيسية، ثم إضافة.
+افتح التطبيق عند توفر الاتصال حتى يكتمل تجهيز القراءة دون إنترنت.
+حقوق المحتوى والطبعة محفوظة لأصحابها.
+
+iPhone & iPad: open in Safari, tap Share, choose Add to Home Screen, then Add. Open once online to complete offline caching.
