@@ -327,7 +327,7 @@ function fromOriginal(data){
   const photos=(Array.isArray(a.images)?a.images:[]).map(publicLink).filter(Boolean).slice(0,10);
   let text=String(a.description||'').replace(/(?:^|\s)الإصدار\s*[:：]\s*[vV]?[0-9]+(?:\.[0-9]+){1,4}[.،؛]?\s*$/u,'').trim();
   const title=text.split(/\n\s*\n/)[0];
-  if(a.id==='ratib'&&seed&&(!text||text===seed.title))text=seed.text;
+  if(seed?.text&&(!text||text===seed.title))text=seed.text;
   return {...seed,id:seed?.id||'portal-'+encodeURIComponent(a.id),name:a.name,ref:a.id,
    aliases:seed?.aliases||[a.id],tone:seed?.tone||'#167250',group:seed?.group||'tools',icon:publicLink(a.icon)||seed?.icon||fallbackIcon,
    text,title:title.length>85?title.slice(0,82)+'…':title||seed?.title||'',release,photos,shots:photos.length,
