@@ -321,9 +321,9 @@ function fromOriginal(data){
  return data.apps.filter(a=>a.name&&a.id&&a.visible!==false&&a.visible!==0).map(a=>{
   if(a.id==='ratib'&&a.version==='3.6.219'&&a.download==='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-ratib-3.6.219/ratib-3.6.219-1dd079d0-0b28-4268-8144-7351ef3e1367.apk'){a.version='3.6.223';a.download='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-ratib-3.6.223/ratib-3.6.223-15acab42-2345-4228-a2d1-0cf4ba237790.apk';a.size='11.04 MiB';}if(a.id==='marsad'&&String(a.download||'').endsWith('/marsad-0.1.36-182f0ed1-c835-4be8-8186-b13ebd0b8205.apk'))a.version='0.1.63';if(a.id==='sharafaldhrary'&&String(a.download||'').endsWith('/sharafaldhrary-2.0.4-e429d321-7eb7-43f9-8228-c5ba14223240.apk'))a.version='2.0.4';if(a.id==='mushaf'&&a.version==='2.29.10'&&a.download==='https://github.com/SalehAliAbuBaker/apps-portal/releases/latest/download/Mushaf_Abi_Amer.apk')a.download='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/v2.29.10/Mushaf_Abi_Amer.apk';
   const seed=published.apps.find(t=>t.ref===a.id);
-  const diwan=a.id==='diwan_alhaddad'&&a.version==='1.1.3'&&a.download;
-  const release={kind:'external',version:diwan?'1.2.5':String(a.version||''),size:diwan?'1.7 MB':String(a.size||''),
-   download:diwan?new URL('../downloads/Diwan-Al-Haddad-1.2.5.apk',location.href).href:publicLink(a.download)};
+  const diwan=a.id==='diwan_alhaddad'&&['1.1.3','1.2.5'].includes(a.version)&&a.download;
+  const release={kind:'external',version:diwan?'1.2.6':String(a.version||''),size:diwan?'1.66 MiB':String(a.size||''),
+   download:diwan?'https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-diwan_alhaddad-1.2.6/diwan_alhaddad-1.2.6-7d0c6413-1e22-4943-9375-a315a7dfc6e0.apk':publicLink(a.download)};
   const photos=(Array.isArray(a.images)?a.images:[]).map(publicLink).filter(Boolean).slice(0,10);
   let text=String(a.description||'').replace(/(?:^|\s)الإصدار\s*[:：]\s*[vV]?[0-9]+(?:\.[0-9]+){1,4}[.،؛]?\s*$/u,'').trim();
   const title=text.split(/\n\s*\n/)[0];
