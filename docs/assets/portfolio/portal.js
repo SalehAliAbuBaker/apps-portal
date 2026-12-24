@@ -319,6 +319,7 @@ function renderProfile(p){
 function fromOriginal(data){
  if(!Array.isArray(data.apps))throw Error('catalog');
  return data.apps.filter(a=>a.name&&a.id&&a.visible!==false&&a.visible!==0).map(a=>{
+  if(a.id==='marsad'&&String(a.download||'').endsWith('/marsad-0.1.36-182f0ed1-c835-4be8-8186-b13ebd0b8205.apk'))a.version='0.1.63';if(a.id==='sharafaldhrary'&&String(a.download||'').endsWith('/sharafaldhrary-2.0.4-e429d321-7eb7-43f9-8228-c5ba14223240.apk'))a.version='2.0.4';if(a.id==='mushaf'&&a.version==='2.29.10'&&a.download==='https://github.com/SalehAliAbuBaker/apps-portal/releases/latest/download/Mushaf_Abi_Amer.apk')a.download='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/v2.29.10/Mushaf_Abi_Amer.apk';
   const seed=published.apps.find(t=>t.ref===a.id);
   const diwan=a.id==='diwan_alhaddad'&&a.version==='1.1.3'&&a.download;
   const release={kind:'external',version:diwan?'1.2.5':String(a.version||''),size:diwan?'1.7 MB':String(a.size||''),
