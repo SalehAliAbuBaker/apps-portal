@@ -18,7 +18,7 @@ npm run check
 npm run preview
 ```
 
-The static website is generated into docs/. Only docs/ is served by GitHub Pages. Local preview runs at http://127.0.0.1:4173/apps-portal/ar/.
+The Arabic landing page is maintained in `docs/ar/index.html` and `docs/assets/portfolio/`. The builder preserves it. The other generated pages are written to docs/. Only docs/ is served by GitHub Pages. Local preview runs at http://127.0.0.1:4173/apps-portal/ar/.
 
 ## Languages and pages
 
@@ -36,11 +36,13 @@ Base URL: https://salehaliabubaker.github.io/apps-portal
 
 Tajawal is bundled as local WOFF2 Arabic and Latin subsets at weights 400, 500, and 700. The SIL Open Font License is included in fonts/OFL.txt and docs/assets/fonts/OFL.txt. Font provenance and hashes are recorded in fonts/sources.json. No Google Fonts request is made at runtime. The optional fetch-fonts.py script is a maintenance tool, not part of the site runtime.
 
-The website includes no advertising, analytics, tracking scripts, forms, cookies, or local storage in its own code. GitHub Pages and any external links remain subject to their providers’ privacy policies.
+The Arabic homepage reads the public profile and application list from https://saleh-al-khateeb.warmpelican128.chatgpt.site/api/portal. Publish profile and catalogue edits via the owner-only dashboard at https://saleh-al-khateeb.warmpelican128.chatgpt.site/admin. The original public catalogue remains the upstream source for app releases. The landing page includes a lightweight initial snapshot. Keep it aligned with the publicly available apps when maintaining static content. Test the public portal by opening /ar/#app/calc, checking the details, download and return navigation on a phone.
+
+The homepage saves the selected display theme in local storage. Detail views and download requests are reported to the app service as aggregate counts by application and version. GitHub Pages and external links remain subject to their providers’ privacy policies.
 
 ## Scope
 
-This repository contains only the portal source, policies, original symbolic SVG artwork, and licensed website fonts. The Android APK is distributed as a GitHub Release asset, not committed to the website or stored in `docs/`. Signing keys are never uploaded.
+This repository contains the portal source, policies, artwork, licensed website fonts and published release assets. Keep signing keys and administrator credentials private.
 
 The privacy policy describes app behavior rather than a fixed version number. Verify the policy whenever the app's data practices change. Content distribution rights and Google Play review are separate from this website deployment.
 
