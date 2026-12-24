@@ -325,8 +325,9 @@ function fromOriginal(data){
   const release={kind:'external',version:diwan?'1.2.5':String(a.version||''),size:diwan?'1.7 MB':String(a.size||''),
    download:diwan?new URL('../downloads/Diwan-Al-Haddad-1.2.5.apk',location.href).href:publicLink(a.download)};
   const photos=(Array.isArray(a.images)?a.images:[]).map(publicLink).filter(Boolean).slice(0,10);
-  const text=String(a.description||'').replace(/(?:^|\s)الإصدار\s*[:：]\s*[vV]?[0-9]+(?:\.[0-9]+){1,4}[.،؛]?\s*$/u,'').trim();
+  let text=String(a.description||'').replace(/(?:^|\s)الإصدار\s*[:：]\s*[vV]?[0-9]+(?:\.[0-9]+){1,4}[.،؛]?\s*$/u,'').trim();
   const title=text.split(/\n\s*\n/)[0];
+  if(a.id==='ratib'&&seed&&(!text||text===seed.title))text=seed.text;
   return {...seed,id:seed?.id||'portal-'+encodeURIComponent(a.id),name:a.name,ref:a.id,
    aliases:seed?.aliases||[a.id],tone:seed?.tone||'#167250',group:seed?.group||'tools',icon:publicLink(a.icon)||seed?.icon||fallbackIcon,
    text,title:title.length>85?title.slice(0,82)+'…':title||seed?.title||'',release,photos,shots:photos.length,
