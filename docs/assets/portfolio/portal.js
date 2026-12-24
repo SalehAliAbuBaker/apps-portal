@@ -2,13 +2,15 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const published=JSON.parse($('#published').textContent);
-const site='https://saleh-al-khateeb.warmpelican128.chatgpt.site';
 const original='https://apps-portal-api.saleh0129.workers.dev';
 const fallbackIcon='../assets/images/portal-icon.webp';
 const publicLink=value=>{
  try{
   if(!value)return '';
-  const u=new URL(value,site);
+  const u=new URL(value,original);
+  if(u.origin==='https://salehaliabubaker.github.io'&&u.pathname.startsWith('/apps-portal/assets/'))
+   return new URL('../'+u.pathname.slice(13)+u.search,location.href).href;
+  if(!['github.com','release-assets.githubusercontent.com',location.hostname,new URL(original).hostname].includes(u.hostname))return '';
   return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';
  }catch{return ''}
 };
@@ -156,11 +158,7 @@ function appLink(label,href,symbol,outline=false){
 }
 function count(app,type){
  const options={method:'POST',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'}};
- if(app.originalOnly){
   fetch(original+'/event',{...options,body:JSON.stringify({app:app.ref,version:app.release?.version||'unknown',event:type})}).catch(()=>{});
- }else{
-  fetch(site+'/event/'+encodeURIComponent(app.id)+'?type='+type,{...options,body:'1'}).catch(()=>{});
- }
 }
 function showApp(app){
  notify.textContent='';
@@ -175,6 +173,9 @@ function showApp(app){
  }
  const actions=node('div','dialog-actions');
  const release=app.release;
+ const fileVersion={'marsad-0.1.36-182f0ed1-c835-4be8-8186-b13ebd0b8205.apk':'0.1.63','sharafaldhrary-2.0.4-e429d321-7eb7-43f9-8228-c5ba14223240.apk':'2.0.4'}[release?.download?.split('/').pop()];
+ if(fileVersion&&fileVersion!==release.version)content.append(node('p','','إصدار ملف أندرويد '+fileVersion+' يختلف عن رقم الإصدار في الفهرس.'));
+ if(app.ref==='calculator'&&release?.version==='0.1.10')content.append(node('p','','قد يختلف توقيع هذه النسخة عن نسختك المثبتة. احتفظ ببياناتك ولا تحذف تطبيقك الحالي لتثبيت التحديث.'));
  if(release?.download){
   const download=appLink('تحميل التطبيق',release.download,'download');
   download.classList.add('download-link');if(release.kind==='external')download.addEventListener('click',()=>count(app,'download'));
@@ -211,7 +212,7 @@ function showApp(app){
    const list=node('div','preview-list');
    for(let i=0;i<app.shots;i++){
     const a=node('a'),img=node('img');
-    a.href=app.photos?.[i]||site+'/art/'+encodeURIComponent(app.id)+'/'+i;
+    a.href=app.photos[i];
     a.target='_blank';a.rel='noopener noreferrer';img.alt='صورة '+(i+1)+' من '+app.name;
     img.loading='lazy';img.src=a.href;
     a.append(img);list.append(a);
@@ -268,7 +269,7 @@ addEventListener('hashchange',()=>{if(!selected||location.hash!=='#app/'+selecte
 render();route();
 
 
-let running=false,lastRefresh=0,lastProfile='',received=false;
+let running=false,lastRefresh=0,lastProfile='';
 function renderProfile(p){
  if(!p||lastProfile===JSON.stringify(p))return;
  const direction=/^[^a-zA-Z]*[\u0600-\u06ff]/.test(p.name)?'rtl':'ltr';
@@ -315,18 +316,6 @@ function renderProfile(p){
  $('.bottom small').replaceChildren('حقوق تطوير التطبيقات © ',node('bdi','',new Date().getFullYear()+' '+p.name),node('br'),p.rights);
  lastProfile=JSON.stringify(p);
 }
-function fromSite(data){
- if(!data.profile||!Array.isArray(data.apps))throw Error('catalog');
- return data.apps.map(a=>{
-  const seed=published.apps.find(s=>s.id===a.id);
-  const release=a.release?{...a.release,download:publicLink(a.release.download),original:publicLink(a.release.original)}:null;
-  const direct=seed&&a.icon.includes('?v='+seed.icon.split('/').pop());
-  return {...a,ref:seed?.ref||a.id,icon:direct?seed.icon:publicLink(a.icon)||fallbackIcon,
-    ios:publicLink(a.ios),group:a.id==='portal-diwan_alhaddad'&&a.group==='tools'&&!data.revision?'faith':a.group,
-    aliases:a.aliases||[],release};
- });
-}
-// Original public catalogue remains usable on networks which cannot reach the other host.
 function fromOriginal(data){
  if(!Array.isArray(data.apps))throw Error('catalog');
  return data.apps.filter(a=>a.name&&a.id&&a.visible!==false&&a.visible!==0).map(a=>{
@@ -337,7 +326,7 @@ function fromOriginal(data){
   const photos=(Array.isArray(a.images)?a.images:[]).map(publicLink).filter(Boolean).slice(0,10);
   const text=String(a.description||'').replace(/(?:^|\s)الإصدار\s*[:：]\s*[vV]?[0-9]+(?:\.[0-9]+){1,4}[.،؛]?\s*$/u,'').trim();
   const title=text.split(/\n\s*\n/)[0];
-  return {...seed,id:seed?.id||'portal-'+encodeURIComponent(a.id),name:a.name,ref:a.id,originalOnly:true,
+  return {...seed,id:seed?.id||'portal-'+encodeURIComponent(a.id),name:a.name,ref:a.id,
    aliases:seed?.aliases||[a.id],tone:seed?.tone||'#167250',group:seed?.group||'tools',icon:publicLink(a.icon)||seed?.icon||fallbackIcon,
    text,title:title.length>85?title.slice(0,82)+'…':title||seed?.title||'',release,photos,shots:photos.length,
    ios:a.id==='diwan_alhaddad'?new URL('../diwan-ios/',location.href).href:''};
@@ -356,19 +345,12 @@ async function updateCatalog(force=false){
  if(running||(!force&&Date.now()-lastRefresh<15000))return;
  running=true;
  try{
-  let next,profile,source;
-  try{
-   const data=await read(site+'/api/portal',10000);
-   next=fromSite(data);profile=data.profile;source='site';received=true;
-  }catch(error){
-   if(received)throw error;
-   next=fromOriginal(await read(original+'/apps',8000));source='original';
-  }
+  const next=fromOriginal(await read(original+'/apps',8000));
   const changed=JSON.stringify(next)!==JSON.stringify(apps);
   apps=next;
-  if(profile)renderProfile(profile);
+
   if(changed){render();route()}
-  catalog.dataset.source=source;
+  catalog.dataset.source='original';
   $('#refresh-warning').hidden=true;
   lastRefresh=Date.now();
  }catch{ $('#refresh-warning').hidden=false }
@@ -380,3 +362,10 @@ addEventListener('online',()=>updateCatalog(true));
 addEventListener('pageshow',e=>{if(e.persisted)updateCatalog(true)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCatalog()});
 setInterval(()=>{if(!document.hidden)updateCatalog()},65000);
+
+read('./profile.json',5000).then(p=>{
+ const fields=['name','intro','location','bio','communityTitle','community','contact','email','rights','whatsapp'];
+ if(!fields.every(k=>typeof p[k]==='string')||!/^\d{7,15}$/.test(p.whatsapp)||
+    !Array.isArray(p.programs)||!p.programs.every(x=>x&&typeof x.name==='string'&&typeof x.body==='string'))return;
+ renderProfile(p);
+}).catch(()=>{}); // The initial HTML also works offline.
