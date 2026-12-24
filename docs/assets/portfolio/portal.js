@@ -54,7 +54,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&menu.classList.contains('open')){setMenu(false);burger.focus()}
 });
-const navLinks=$('nav a[href^="#"]');
+const navLinks=$$('nav a[href^="#"]');
 function activeSection(){
  let active=navLinks[0];
  for(const a of navLinks)if(!a.hidden&&$(a.hash)?.getBoundingClientRect().top <= innerHeight*.32)active=a;
@@ -167,7 +167,7 @@ function showApp(app){
  if(selected?.id!==app.id)count(app,'visit');
  selected=app;
  content.replaceChildren(heading(app,true));
- 
+
  if(app.features?.length){
   const list=node('ul');
   list.append(...app.features.map(f=>node('li','',f)));
