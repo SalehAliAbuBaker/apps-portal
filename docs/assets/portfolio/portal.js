@@ -171,8 +171,16 @@ function showApp(app){
   list.append(...app.features.map(f=>node('li','',f)));
   content.append(list);
  }
- const actions=node('div','dialog-actions');
  const release=app.release;
+ const notes=window.portalReleaseNotes?.[app.ref]?.[release?.version]?.ar;
+ if(release?.version){
+  const news=node('section','release-notes');
+  news.append(node('h3','','ما الجديد؟'));
+  if(notes?.length){const list=node('ul');list.append(...notes.map(n=>node('li','',n)));news.append(list);}
+  else news.append(node('p','','لم تُضف ملاحظات لهذا الإصدار بعد.'));
+  content.append(news);
+ }
+ const actions=node('div','dialog-actions');
  const fileVersion={'marsad-0.1.36-182f0ed1-c835-4be8-8186-b13ebd0b8205.apk':'0.1.63','sharafaldhrary-2.0.4-e429d321-7eb7-43f9-8228-c5ba14223240.apk':'2.0.4'}[release?.download?.split('/').pop()];
  if(fileVersion&&fileVersion!==release.version)content.append(node('p','','إصدار ملف أندرويد '+fileVersion+' يختلف عن رقم الإصدار في الفهرس.'));
  if(app.ref==='calculator'&&release?.version==='0.1.10')content.append(node('p','','قد يختلف توقيع هذه النسخة عن نسختك المثبتة. احتفظ ببياناتك ولا تحذف تطبيقك الحالي لتثبيت التحديث.'));
