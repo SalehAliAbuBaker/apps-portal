@@ -24,5 +24,17 @@ window.portalReleaseNotes={
         "Verse and hemistich separators and diacritics are enabled by default."
       ]
     }
+  },
+  "mutabi": {
+    "1.4": {
+      "ar": [
+        "تجميع المحاضر والتكليفات الجديدة ضمن أقسامها تلقائيًا.",
+        "إصلاح عوامل التصفية وتحديث إحصائيات الأقسام فور إضافة المحاضر والقرارات والتكليفات."
+      ],
+      "en": [
+        "Automatically group new minutes and assignments under their departments.",
+        "Fixed filters and refresh department statistics after adding minutes, decisions and assignments."
+      ]
+    }
   }
 };
