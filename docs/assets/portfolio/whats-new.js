@@ -11,6 +11,16 @@ window.portalReleaseNotes={
         "Permission setup on first launch.",
         "Correct Friday prayer label in the widget."
       ]
+    },
+    "0.1.66": {
+      "ar": [
+        "إضافة صوت «تكبيرات الآذان» مع إمكانية معاينته وتخصيصه لكل صلاة.",
+        "خيارات حساب الفجر: 17° افتراضيًا، 19° أو درجة مخصصة تدعم الكسور."
+      ],
+      "en": [
+        "Added the Takbirat al-Adhan sound, with preview and per-prayer selection.",
+        "Fajr angle options: default 17°, 19° or a custom fractional angle."
+      ]
     }
   },
   "diwan_alhaddad": {
