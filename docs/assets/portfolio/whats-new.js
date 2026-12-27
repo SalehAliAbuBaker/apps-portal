@@ -12,6 +12,16 @@ window.portalReleaseNotes={
         "Correct Friday prayer label in the widget."
       ]
     },
+    "0.1.67": {
+      "ar": [
+        "اختيار صوت الأذان من ملفات الجوال وحفظه داخل التطبيق.",
+        "اختيار نغمة مستقلة لمنبّه الفجر من الجوال مع المعاينة والاستبدال."
+      ],
+      "en": [
+        "Import an adhan recording from your phone and save it in the app.",
+        "Choose a separate Fajr alarm sound from your phone, with preview and replacement."
+      ]
+    },
     "0.1.66": {
       "ar": [
         "إضافة صوت «تكبيرات الآذان» مع إمكانية معاينته وتخصيصه لكل صلاة.",
