@@ -15,7 +15,8 @@ const publicLink=value=>{
  }catch{return ''}
 };
 let wa='https://wa.me/'+published.wa;
-let apps=published.apps;
+const mushafIOS='https://apps-portal-api.saleh0129.workers.dev/ios/mushaf/';
+let apps=published.apps.map(a=>a.ref==='mushaf'?{...a,ios:mushafIOS}:a);
 const categories={faith:'إسلامية',work:'إدارية',tools:'أدوات'};
 const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 function node(tag, cls, value) {
@@ -195,7 +196,7 @@ function showApp(app){
  }
  const refPacks={"hadramiyyah":"https://github.com/SalehAliAbuBaker/fiqh-reading-originals/releases/download/originals-2026-12-29/Hadramiyyah-Originals-Private-Offline.zip","zubad":"https://github.com/SalehAliAbuBaker/fiqh-reading-originals/releases/download/originals-2026-12-29/Zubad-Originals-Private-Offline.zip"};
  const refPack=refPacks[app.ref];if(refPack)actions.append(appLink('تحميل حزمة الأصول',refPack,'download',true));
- if(app.ios)actions.append(appLink('للآيفون والآيباد',app.ios,'download',true));
+ if(app.ios)actions.append(appLink(app.ref==='mushaf'?'فتح وتثبيت على الآيفون والآيباد':'للآيفون والآيباد',app.ios,'download',true));
  const question='السلام عليكم، لدي استفسار عن تطبيق '+app.name+'.';
  actions.append(appLink(release?.download?'استفسار':'استفسر عن التطبيق',wa+'?text='+encodeURIComponent(question),'whatsapp',!!release?.download));
  const copy=node('button','round');
@@ -209,6 +210,7 @@ function showApp(app){
  const top=content.querySelector('.release')||content.firstElementChild;
  top.after(actions);
  let last=actions;
+ if(app.ref==='mushaf'&&app.ios){const guide=node('p','description','للآيفون: افتح الرابط في Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة. وللقراءة دون إنترنت: من إعدادات المصحف اختر «حفظ المحتوى الكامل دون إنترنت».');actions.after(guide);last=guide;}
  if(release?.original&&release.original!==release.download){
   const backup=node('a','backup-link','رابط تحميل بديل');
   backup.href=release.original;
@@ -343,7 +345,7 @@ function fromOriginal(data){
   return {...seed,id:seed?.id||'portal-'+encodeURIComponent(a.id),name:a.name,ref:a.id,
    aliases:seed?.aliases||[a.id],tone:seed?.tone||'#167250',group:seed?.group||(['hadramiyyah','zubad'].includes(a.id)?'faith':'tools'),icon:publicLink(a.icon)||seed?.icon||fallbackIcon,
    text,title:title.length>85?title.slice(0,82)+'…':title||seed?.title||'',release,photos,shots:photos.length,
-   ios:a.id==='diwan_alhaddad'?new URL('../diwan-ios/',location.href).href:''};
+   ios:a.id==='mushaf'?mushafIOS:a.id==='diwan_alhaddad'?new URL('../diwan-ios/',location.href).href:''};
  });
 }
 async function read(url,ms){
