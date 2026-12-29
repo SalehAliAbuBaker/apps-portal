@@ -189,6 +189,7 @@ function showApp(app){
   download.classList.add('download-link');if(release.kind==='external')download.addEventListener('click',()=>count(app,'download'));
   else download.removeAttribute('target');
   actions.append(download);
+  if(/^[a-z0-9][a-z0-9_-]{0,39}$/.test(app.ref||'')){const mobile=appLink('تحميل بديل لبيانات الجوال',original+'/download/'+encodeURIComponent(app.ref)+'.apk','download',true);mobile.addEventListener('click',()=>count(app,'download'));actions.append(mobile);}
   const info=[release.version?'الإصدار '+release.version:'',release.size].filter(Boolean);
   if(info.length)content.firstElementChild.after(node('p','release',info.join(' · ')));
  }
@@ -200,8 +201,9 @@ function showApp(app){
  const copy=node('button','round');
  copy.title='نسخ رابط التطبيق';copy.setAttribute('aria-label',copy.title);copy.innerHTML=icon('copy');
  copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(location.href);notify.textContent='نُسخ رابط التطبيق، ويمكنك الآن مشاركته.'}
-  catch{notify.textContent=location.href;notify.dir='auto'}
+  const shareURL='https://apps-portal.netlify.app/ar/#app/'+encodeURIComponent(app.ref||app.id);
+  try{await navigator.clipboard.writeText(shareURL);notify.textContent='نُسخ رابط التطبيق البديل؛ يمكنك مشاركته.'}
+  catch{notify.textContent=shareURL;notify.dir='auto'}
  };
  actions.append(copy);
  const top=content.querySelector('.release')||content.firstElementChild;
