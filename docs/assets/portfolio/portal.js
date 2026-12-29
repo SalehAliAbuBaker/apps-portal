@@ -177,7 +177,7 @@ function showApp(app){
   const news=node('section','release-notes');
   news.append(node('h3','','ما الجديد؟'));
   if(notes?.length){const list=node('ul');list.append(...notes.map(n=>node('li','',n)));news.append(list);}
-  else news.append(node('p','','لم تُضف ملاحظات لهذا الإصدار بعد.'));
+  else {const actual=String(app.text||'').match(/ما الجديد[؟?]\s*([^\n]+)/u)?.[1]?.trim();news.append(node('p','',actual||'لم تُضف ملاحظات لهذا الإصدار بعد.'));}
   content.append(news);
  }
  const actions=node('div','dialog-actions');
@@ -229,7 +229,7 @@ function showApp(app){
    }
    gallery.append(list);
   });
-  content.append(gallery);
+  last.after(gallery);gallery.open=true;
  }
  if(app.id==='mushaf'){
   const links=node('div','extra-links');
