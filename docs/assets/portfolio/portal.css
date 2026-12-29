@@ -432,4 +432,4 @@ dialog{width:min(40rem,calc(100% - 1.4rem));max-height:88vh;max-height:90dvh}
 #content .mushaf-ios-content{padding:0 0 .75rem;min-width:0}
 #content .mushaf-ios-content .button{display:flex;width:100%;white-space:normal;text-align:center;justify-content:center;min-width:0}
 #content .mushaf-ios-content p{margin:.6rem 0 0;line-height:1.65;font-size:.96rem}
-@media(max-width:350px){#content .mushaf-downloads{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){#content .mushaf-downloads{grid-template-columns:minmax(0,1fr)}}

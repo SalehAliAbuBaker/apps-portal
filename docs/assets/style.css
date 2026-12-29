@@ -97,4 +97,4 @@
 .mushaf-ios-content .button{max-width:100%;min-width:0;white-space:normal;text-align:center}
 .mushaf-ios-content p{margin:.7rem 0 0;line-height:1.7}
 .mushaf-other-actions{gap:10px;margin-top:12px}
-@media(max-width:350px){.mushaf-downloads{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.mushaf-downloads{grid-template-columns:minmax(0,1fr)}}
