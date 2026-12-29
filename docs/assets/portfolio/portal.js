@@ -229,7 +229,7 @@ function showApp(app){
    }
    gallery.append(list);
   });
-  last.after(gallery);gallery.open=true;
+  last.after(gallery);
  }
  if(app.id==='mushaf'){
   const links=node('div','extra-links');
