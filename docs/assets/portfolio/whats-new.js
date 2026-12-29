@@ -2,6 +2,7 @@
 // Version-specific, concise release notes. Add verified changes for each published update.
 window.portalReleaseNotes={
   "marsad": {
+    "0.1.77":{"ar":["استعادة الشاشة المنبثقة في جميع أوضاع الهاتف: صوت في العادي، اهتزاز في الهزاز، وصامت بلا صوت أو اهتزاز.","خمسة ثيمات للساعة واختصارات التطبيقات مع البحث."],"en":["Prayer alert popup remains visible in all phone modes: audio in normal, vibration in vibrate, and quiet in silent.","Five clock themes and searchable app shortcuts."]},
     "0.1.73": {
           "ar": [
                 "إظهار اختياري للمواقيت الإضافية والتوقيت الغروبي بجانب الزوالي، مع ترتيب مضغوط للواجهة.",
