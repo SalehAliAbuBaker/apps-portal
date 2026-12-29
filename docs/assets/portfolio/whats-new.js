@@ -2,6 +2,18 @@
 // Version-specific, concise release notes. Add verified changes for each published update.
 window.portalReleaseNotes={
   "marsad": {
+    "0.1.73": {
+          "ar": [
+                "إظهار اختياري للمواقيت الإضافية والتوقيت الغروبي بجانب الزوالي، مع ترتيب مضغوط للواجهة.",
+                "ساعة غروبية دائرية مستقلة بعقارب ثلاثية وتاريخ هجري، وتوقيت غروبي أسفل كل صلاة في الويدجت الرئيسي.",
+                "جرس الساعة وصوت عقرب الثواني اختياريان، مع المحافظة على حساب المواقيت والتنبيهات."
+          ],
+          "en": [
+                "Optional extra prayer-related times and sunset-based time alongside civil time, with a compact home screen.",
+                "An independent three-hand sunset-based clock widget with Hijri date, and sunset-based times below prayers in the main widget.",
+                "Optional hourly chime and seconds-hand ticking, with existing prayer calculations and alerts preserved."
+          ]
+    },
     "0.1.64": {
       "ar": [
         "تهيئة الأذونات اللازمة عند أول تشغيل.",
