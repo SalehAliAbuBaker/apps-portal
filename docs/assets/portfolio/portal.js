@@ -192,6 +192,8 @@ function showApp(app){
   const info=[release.version?'الإصدار '+release.version:'',release.size].filter(Boolean);
   if(info.length)content.firstElementChild.after(node('p','release',info.join(' · ')));
  }
+ const refPacks={"hadramiyyah":"https://github.com/SalehAliAbuBaker/fiqh-reading-originals/releases/download/originals-2026-12-29/Hadramiyyah-Originals-Private-Offline.zip","zubad":"https://github.com/SalehAliAbuBaker/fiqh-reading-originals/releases/download/originals-2026-12-29/Zubad-Originals-Private-Offline.zip"};
+ const refPack=refPacks[app.ref];if(refPack)actions.append(appLink('تحميل حزمة الأصول',refPack,'download',true));
  if(app.ios)actions.append(appLink('للآيفون والآيباد',app.ios,'download',true));
  const question='السلام عليكم، لدي استفسار عن تطبيق '+app.name+'.';
  actions.append(appLink(release?.download?'استفسار':'استفسر عن التطبيق',wa+'?text='+encodeURIComponent(question),'whatsapp',!!release?.download));
@@ -337,7 +339,7 @@ function fromOriginal(data){
   const title=text.split(/\n\s*\n/)[0];
   if(seed?.text&&(!text||text===seed.title))text=seed.text;
   return {...seed,id:seed?.id||'portal-'+encodeURIComponent(a.id),name:a.name,ref:a.id,
-   aliases:seed?.aliases||[a.id],tone:seed?.tone||'#167250',group:seed?.group||'tools',icon:publicLink(a.icon)||seed?.icon||fallbackIcon,
+   aliases:seed?.aliases||[a.id],tone:seed?.tone||'#167250',group:seed?.group||(['hadramiyyah','zubad'].includes(a.id)?'faith':'tools'),icon:publicLink(a.icon)||seed?.icon||fallbackIcon,
    text,title:title.length>85?title.slice(0,82)+'…':title||seed?.title||'',release,photos,shots:photos.length,
    ios:a.id==='diwan_alhaddad'?new URL('../diwan-ios/',location.href).href:''};
  });
