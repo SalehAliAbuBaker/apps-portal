@@ -182,6 +182,9 @@ function showApp(app){
   content.append(news);
  }
  const actions=node('div','dialog-actions');
+ const mushafDownloads=app.ref==='mushaf'?node('div','mushaf-downloads'):null;
+ if(mushafDownloads){actions.classList.add('mushaf-dialog-actions');actions.append(mushafDownloads);}
+ const downloadActions=mushafDownloads||actions;
  const fileVersion={'marsad-0.1.36-182f0ed1-c835-4be8-8186-b13ebd0b8205.apk':'0.1.63','sharafaldhrary-2.0.4-e429d321-7eb7-43f9-8228-c5ba14223240.apk':'2.0.4'}[release?.download?.split('/').pop()];
  if(fileVersion&&fileVersion!==release.version)content.append(node('p','','إصدار ملف أندرويد '+fileVersion+' يختلف عن رقم الإصدار في الفهرس.'));
  if(app.ref==='calculator'&&release?.version==='0.1.10')content.append(node('p','','قد يختلف توقيع هذه النسخة عن نسختك المثبتة. احتفظ ببياناتك ولا تحذف تطبيقك الحالي لتثبيت التحديث.'));
@@ -189,14 +192,14 @@ function showApp(app){
   const download=appLink('تحميل التطبيق',release.download,'download');
   download.classList.add('download-link');if(release.kind==='external')download.addEventListener('click',()=>count(app,'download'));
   else download.removeAttribute('target');
-  actions.append(download);
-  if(/^[a-z0-9][a-z0-9_-]{0,39}$/.test(app.ref||'')){const mobile=appLink('تحميل بديل لبيانات الجوال',original+'/download/'+encodeURIComponent(app.ref)+'.apk','download',true);mobile.addEventListener('click',()=>count(app,'download'));actions.append(mobile);}
+  downloadActions.append(download);
+  if(/^[a-z0-9][a-z0-9_-]{0,39}$/.test(app.ref||'')){const mobile=appLink('تحميل بديل لبيانات الجوال',original+'/download/'+encodeURIComponent(app.ref)+'.apk','download',true);mobile.addEventListener('click',()=>count(app,'download'));downloadActions.append(mobile);}
   const info=[release.version?'الإصدار '+release.version:'',release.size].filter(Boolean);
   if(info.length)content.firstElementChild.after(node('p','release',info.join(' · ')));
  }
  const refPacks={"hadramiyyah":"https://github.com/SalehAliAbuBaker/fiqh-reading-originals/releases/download/originals-2026-12-29/Hadramiyyah-Originals-Private-Offline.zip","zubad":"https://github.com/SalehAliAbuBaker/fiqh-reading-originals/releases/download/originals-2026-12-29/Zubad-Originals-Private-Offline.zip"};
  const refPack=refPacks[app.ref];if(refPack)actions.append(appLink('تحميل حزمة الأصول',refPack,'download',true));
- if(app.ios)actions.append(appLink(app.ref==='mushaf'?'فتح وتثبيت على الآيفون والآيباد':'للآيفون والآيباد',app.ios,'download',true));
+ if(app.ios&&app.ref!=='mushaf')actions.append(appLink('للآيفون والآيباد',app.ios,'download',true));
  const question='السلام عليكم، لدي استفسار عن تطبيق '+app.name+'.';
  actions.append(appLink(release?.download?'استفسار':'استفسر عن التطبيق',wa+'?text='+encodeURIComponent(question),'whatsapp',!!release?.download));
  const copy=node('button','round');
@@ -210,7 +213,15 @@ function showApp(app){
  const top=content.querySelector('.release')||content.firstElementChild;
  top.after(actions);
  let last=actions;
- if(app.ref==='mushaf'&&app.ios){const guide=node('p','description','للآيفون: افتح الرابط في Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة. وللقراءة دون إنترنت: من إعدادات المصحف اختر «حفظ المحتوى الكامل دون إنترنت».');actions.after(guide);last=guide;}
+ if(app.ref==='mushaf'&&app.ios){
+  const guide=node('details','mushaf-ios-guide');
+  const summary=node('summary','','لتثبيت التطبيق على الآيفون، اضغط هنا');
+  const inner=node('div','mushaf-ios-content');
+  inner.append(appLink('فتح التطبيق على الآيفون والآيباد',app.ios,'download'));
+  inner.append(node('p','','افتح الرابط في Safari، ثم اضغط «مشاركة» ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».'));
+  inner.append(node('p','','للقراءة دون إنترنت: من إعدادات المصحف اختر «حفظ المحتوى الكامل دون إنترنت».'));
+  guide.append(summary,inner);actions.after(guide);last=guide;
+ }
  if(release?.original&&release.original!==release.download){
   const backup=node('a','backup-link','رابط تحميل بديل');
   backup.href=release.original;

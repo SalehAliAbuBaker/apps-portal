@@ -86,3 +86,15 @@
 .apps-grid .app-card .actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:10px; width:100%; align-items:center; }
 .apps-grid .app-card .actions .button { flex:1 1 140px; width:auto; min-width:0; white-space:normal; text-align:center; justify-content:center; }
 .apps-grid .app-card .actions .quiet { width:100%; }
+
+/* Mushaf landing page: independent download controls and optional iPhone guide. */
+.mushaf-downloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;width:100%;min-width:0;margin-top:24px}
+.mushaf-downloads .button{width:100%;min-width:0;white-space:normal;overflow-wrap:break-word;text-align:center;padding:12px 10px;line-height:1.5;box-shadow:none}
+.mushaf-downloads .button svg{flex:none;width:20px;height:20px}
+.mushaf-ios-guide{border:1px solid #bad1c4;border-radius:8px;background:var(--soft);margin:14px 0;padding:0 14px;min-width:0}
+.mushaf-ios-guide summary{padding:13px 0;line-height:1.6;font-weight:700;overflow-wrap:break-word}
+.mushaf-ios-guide .mushaf-ios-content{padding:0 0 15px;min-width:0}
+.mushaf-ios-content .button{max-width:100%;min-width:0;white-space:normal;text-align:center}
+.mushaf-ios-content p{margin:.7rem 0 0;line-height:1.7}
+.mushaf-other-actions{gap:10px;margin-top:12px}
+@media(max-width:350px){.mushaf-downloads{grid-template-columns:minmax(0,1fr)}}
