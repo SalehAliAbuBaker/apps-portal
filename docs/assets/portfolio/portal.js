@@ -161,6 +161,29 @@ function count(app,type){
  const options={method:'POST',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'}};
   fetch(original+'/event',{...options,body:JSON.stringify({app:app.ref,version:app.release?.version||'unknown',event:type})}).catch(()=>{});
 }
+function marsadWatchGuide(ar=true){
+ const make=(tag,text='',cls='')=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
+ const t=(a,b)=>ar?a:b;
+ const ext=(url,label,cls)=>{const a=make('a',label,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
+ const detail=make('details','','mushaf-ios-guide marsad-watch-guide');detail.style.margin='12px 0';
+ detail.append(make('summary',t('مرصد للساعة الذكية Galaxy Watch8 — اضغط هنا','Marsad for Galaxy Watch8 — installation and download')));
+ const inner=make('div','','mushaf-ios-content');
+ inner.append(make('p',t('تطبيق الساعة 1.0.7 ووجه الساعة 1.0.8 (Wear OS 6). حزمة مستقلة عن مرصد الهاتف، تشمل ثيمين، العقارب الغروبية والزوالية، أربع خانات معلومات والعداد والتاريخين.','Watch app 1.0.7 and watch face 1.0.8 (Wear OS 6). Separate from the phone app, with two themes, sunset/civil analog clocks, four complications, countdown and both calendars.')));
+ inner.append(ext("https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-marsad-watch-1.0.7-face-1.0.8/Marsad-Watch-Update-1.0.7-Face-1.0.8.zip",t('تحميل حزمة الساعة (ZIP) · 3.27 MiB','Download watch bundle (ZIP) · 3.27 MiB'),'button green'));
+ inner.append(make('h3',t('طريقة التثبيت من كمبيوتر Windows','Install using a Windows computer')));
+ const steps=make('ol');
+ for(const [a,b] of [
+ ['حمّل الحزمة وفك الضغط عنها، وثبّت أدوات Android SDK Platform-Tools على الكمبيوتر.','Download and extract the bundle, and install Android SDK Platform-Tools on your PC.'],
+ ['اربط الساعة والكمبيوتر بالشبكة نفسها، وفعّل خيارات المطوّر والتصحيح اللاسلكي في الساعة.','Connect the watch and PC to the same Wi-Fi, then enable developer options and wireless debugging on the watch.'],
+ ['عند الاقتران الأول، افتح CMD في مجلد platform-tools، واستخدم adb pair IP:PORT مع المنفذ والرمز اللذين تعرضهما الساعة في «اقتران جهاز جديد». ثم استخدم adb connect IP:PORT بعنوان الاتصال الظاهر في شاشة التصحيح اللاسلكي (منفذ مختلف).','For first-time pairing, open CMD in platform-tools and use adb pair IP:PORT with the watch’s pairing address and code. Then use adb connect IP:PORT with the separate connection port shown in Wireless debugging.'],
+ ['شغّل Update-Marsad-Watch-1.0.7.cmd من الحزمة، وأكّد بـ Y. بعد التثبيت خصّص وجه مرصد والخانات حسب اختيارك. أوقف التصحيح اللاسلكي عند الانتهاء.','Run Update-Marsad-Watch-1.0.7.cmd, confirm with Y, then customize the Marsad face and its complications. Disable wireless debugging when finished.']
+ ])steps.append(make('li',t(a,b)));
+ inner.append(steps);
+ const refs=make('p');refs.append(ext('https://developer.android.com/tools/releases/platform-tools',t('تحميل أدوات ADB الرسمية','Official ADB tools'),''),document.createTextNode(' · '),ext('https://developer.android.com/training/wearables/get-started/debug-wifi',t('شرح الاقتران الرسمي','Official pairing guide'),''));inner.append(refs);
+ inner.append(make('p',t('تنبيه: لا تحاول تثبيت ملفات الساعة على الهاتف. النسخة مخصصة للساعة المتوافقة، وتُثبّت كتحديث دون حذف السابق.','This bundle is for the compatible watch, not for the phone. Install updates over the existing watch app; do not uninstall it.'),'quiet'));
+ const view=ext("https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-marsad-watch-1.0.7-face-1.0.8/Marsad-WatchFace-Themes-1.0.8.png",'','');view.style.display='block';const img=make('img');img.alt=t('معاينة ثيمي وجه مرصد','Preview of both Marsad watch-face themes');img.loading='lazy';img.decoding='async';img.width=930;img.height=450;img.style.cssText='display:block;width:100%;height:auto;border-radius:12px;margin-top:8px';img.src="https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-marsad-watch-1.0.7-face-1.0.8/Marsad-WatchFace-Themes-1.0.8.png";view.append(img);inner.append(view);
+ detail.append(inner);return detail;
+}
 function showApp(app){
  notify.textContent='';
  if(selected?.id!==app.id)count(app,'visit');
@@ -213,6 +236,8 @@ function showApp(app){
  const top=content.querySelector('.release')||content.firstElementChild;
  top.after(actions);
  let last=actions;
+ if(app.ref==='marsad'){const guide=marsadWatchGuide(true);actions.after(guide);last=guide;}
+
  if(app.ref==='mushaf'&&app.ios){
   const guide=node('details','mushaf-ios-guide');
   const summary=node('summary','','لتثبيت التطبيق على الآيفون، اضغط هنا');
