@@ -1,6 +1,7 @@
 'use strict';
 // Version-specific, concise release notes. Add verified changes for each published update.
 window.portalReleaseNotes={
+  "mushaf": {"2.29.16":{"ar":["تحويل 604 صفحات التيسير إلى SVG مع المحافظة على الرسم والضبط والعلامات الملونة.","الإبقاء على سبعة قرّاء، مع تحسين التتبع والتنقل إلى الآية والصفحة لدى القراءات الست المرتبطة بتوقيت موثّق؛ السابع للاستماع.","تحسين بدء التلاوة المحلية والاستئناف مع حفظ التنزيلات السابقة."],"en":["604 Tayseer pages converted to SVG while preserving the original script, markings and colored signs.","Seven reciters retained; verified verse/page seeking and synchronization for six, listening-only for the seventh.","Improved playback and resume of downloaded recitation without deleting previous downloads."]}},
   "marsad": {
     "0.1.78":{"ar":["إضافة وقت الإشراق إلى ويدجت المواقيت بالنظامين الزوالي والغروبي، وفق حساب الضحى الموجود.","حفظ المواقيت والتنبيهات والساعة واختصاراتها."],"en":["Added estimated Ishraq (Duha) time to the prayer-times widget in civil and sunset-based time.","Preserves existing prayer times, alerts, clock and app shortcuts."]},
     "0.1.77":{"ar":["استعادة الشاشة المنبثقة في جميع أوضاع الهاتف: صوت في العادي، اهتزاز في الهزاز، وصامت بلا صوت أو اهتزاز.","خمسة ثيمات للساعة واختصارات التطبيقات مع البحث."],"en":["Prayer alert popup remains visible in all phone modes: audio in normal, vibration in vibrate, and quiet in silent.","Five clock themes and searchable app shortcuts."]},
