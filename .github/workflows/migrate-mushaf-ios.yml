@@ -1,0 +1,60 @@
+name: Migrate published Mushaf iOS site to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/migrate-mushaf-ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: migrate-mushaf-ios
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch previously published signed APK
+        run: |
+          curl --fail --location --retry 3 'https://github.com/SalehAliAbuBaker/apps-portal/releases/download/v2.29.10/Mushaf_Abi_Amer.apk' -o /tmp/mushaf.apk
+          echo '2ef81098b74c0861e007d197de77d693d4d0d49837975b1f7ed24ef22bc78eb6  /tmp/mushaf.apk' | sha256sum -c -
+          echo 'c4d4dbb9cbcec9235592de14603238d0a6166f9b35f4e232be7ead324bae8858  web-build/mushaf-ios-public-shell.zip' | sha256sum -c -
+      - name: Recreate exact public iPhone web assets
+        run: |
+          python - <<'PY'
+          import zipfile, json, hashlib
+          from pathlib import Path
+          out=Path('docs/mushaf-ios')
+          def safe(name):
+              p=Path(name)
+              assert not p.is_absolute() and '..' not in p.parts, name
+              return out/p
+          with zipfile.ZipFile('web-build/mushaf-ios-public-shell.zip') as sh, zipfile.ZipFile('/tmp/mushaf.apk') as apk:
+              expected=json.loads(sh.read('ASSET-SHA256.json'))
+              assert len(expected)==1328
+              assert set(expected)=={x.filename[7:] for x in apk.infolist() if x.filename.startswith('assets/') and not x.is_dir()}
+              for name, info in expected.items():
+                  payload=apk.read('assets/'+name)
+                  assert hashlib.sha256(payload).hexdigest()==info['sha256'] and len(payload)==info['size'],name
+                  dest=safe(name);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(payload)
+              for name in sh.namelist():
+                  if name.startswith('shell/') and not name.endswith('/'):
+                      dest=safe(name[6:]);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(sh.read(name))
+              for p in ('index.html','manifest.webmanifest','sw.js','tayseer/001.webp','tayseer/604.webp'):
+                  assert (out/p).is_file()
+              assert len(list(out.glob('tayseer/*.webp')))==604
+              print('Verified 1,328 original assets and overlaid the previously tested PWA shell.')
+          PY
+      - name: Commit only the iPhone PWA files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/mushaf-ios
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish verified 2.29.10 iPhone PWA assets from public APK'
+            git push origin main
+          fi
