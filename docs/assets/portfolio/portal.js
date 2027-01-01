@@ -2,21 +2,9 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const published=JSON.parse($('#published').textContent);
-const original='https://apps-portal-api.saleh0129.workers.dev';
 const fallbackIcon='../assets/images/portal-icon.webp';
-const publicLink=value=>{
- try{
-  if(!value)return '';
-  const u=new URL(value,original);
-  if(u.origin==='https://salehaliabubaker.github.io'&&u.pathname.startsWith('/apps-portal/assets/'))
-   return new URL('../'+u.pathname.slice(13)+u.search,location.href).href;
-  if(!['github.com','release-assets.githubusercontent.com',location.hostname,new URL(original).hostname].includes(u.hostname))return '';
-  return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';
- }catch{return ''}
-};
 let wa='https://wa.me/'+published.wa;
-const mushafIOS='https://apps-portal-api.saleh0129.workers.dev/ios/mushaf/';
-let apps=published.apps.map(a=>a.ref==='mushaf'?{...a,ios:mushafIOS}:a);
+let apps=published.apps.slice();
 const categories={faith:'إسلامية',work:'إدارية',tools:'أدوات'};
 const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 function node(tag, cls, value) {
@@ -157,10 +145,7 @@ function appLink(label,href,symbol,outline=false){
  link.href=href;link.target='_blank';link.rel='noopener noreferrer';
  return link;
 }
-function count(app,type){
- const options={method:'POST',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'}};
-  fetch(original+'/event',{...options,body:JSON.stringify({app:app.ref,version:app.release?.version||'unknown',event:type})}).catch(()=>{});
-}
+function count(app,type){ /* GitHub records release downloads independently. */ }
 function marsadWatchGuide(ar=true){
  const make=(tag,text='',cls='')=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
  const t=(a,b)=>ar?a:b;
@@ -216,7 +201,6 @@ function showApp(app){
   download.classList.add('download-link');if(release.kind==='external')download.addEventListener('click',()=>count(app,'download'));
   else download.removeAttribute('target');
   downloadActions.append(download);
-  if((app.ref!=='hadramiyyah'||app.fromCloudflare)&&/^[a-z0-9][a-z0-9_-]{0,39}$/.test(app.ref||'')){const mobile=appLink('تحميل بديل لبيانات الجوال',original+'/download/'+encodeURIComponent(app.ref)+'.apk','download',true);mobile.addEventListener('click',()=>count(app,'download'));downloadActions.append(mobile);}
   const info=[release.version?'الإصدار '+release.version:'',release.size].filter(Boolean);
   if(info.length)content.firstElementChild.after(node('p','release',info.join(' · ')));
  }
@@ -228,7 +212,7 @@ function showApp(app){
  const copy=node('button','round');
  copy.title='نسخ رابط التطبيق';copy.setAttribute('aria-label',copy.title);copy.innerHTML=icon('copy');
  copy.onclick=async()=>{
-  const shareURL=app.ref==='hadramiyyah'?'https://salehaliabubaker.github.io/apps-portal/h/':'https://salehaliabubaker.github.io/apps-portal/ar/#app/'+encodeURIComponent(app.ref||app.id);
+  const shareURL=app.ref==='hadramiyyah'?'https://salehaliabubaker.github.io/apps-portal/h/':app.ref==='zubad'?'https://salehaliabubaker.github.io/apps-portal/z/':'https://salehaliabubaker.github.io/apps-portal/ar/#app/'+encodeURIComponent(app.ref||app.id);
   try{await navigator.clipboard.writeText(shareURL);notify.textContent='نُسخ رابط التطبيق؛ يمكنك مشاركته.'}
   catch{notify.textContent=shareURL;notify.dir='auto'}
  };
@@ -238,11 +222,11 @@ function showApp(app){
  let last=actions;
  if(app.ref==='marsad'){const guide=marsadWatchGuide(true);actions.after(guide);last=guide;}
 
- if(app.ref==='mushaf'&&app.ios){
+ if(app.ref==='mushaf'){
   const guide=node('details','mushaf-ios-guide');
   const summary=node('summary','','لتثبيت التطبيق على الآيفون، اضغط هنا');
   const inner=node('div','mushaf-ios-content');
-  inner.append(appLink('فتح التطبيق على الآيفون والآيباد',app.ios,'download'));
+  if(app.ios)inner.append(appLink('فتح التطبيق على الآيفون والآيباد',app.ios,'download'));else inner.append(appLink('معلومات نقل نسخة الآيفون','./mushaf/','download'));
   inner.append(node('p','','افتح الرابط في Safari، ثم اضغط «مشاركة» ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».'));
   inner.append(node('p','','للقراءة دون إنترنت: من إعدادات المصحف اختر «حفظ المحتوى الكامل دون إنترنت».'));
   guide.append(summary,inner);actions.after(guide);last=guide;
@@ -366,25 +350,6 @@ function renderProfile(p){
  $('.bottom small').replaceChildren('حقوق تطوير التطبيقات © ',node('bdi','',new Date().getFullYear()+' '+p.name),node('br'),p.rights);
  lastProfile=JSON.stringify(p);
 }
-function fromOriginal(data){
- if(!Array.isArray(data.apps))throw Error('catalog');
- return data.apps.filter(a=>a.name&&a.id&&a.visible!==false&&a.visible!==0).map(a=>{
-  if(a.id==='ratib'&&a.version==='3.6.219'&&a.download==='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-ratib-3.6.219/ratib-3.6.219-1dd079d0-0b28-4268-8144-7351ef3e1367.apk'){a.version='3.6.223';a.download='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-ratib-3.6.223/ratib-3.6.223-15acab42-2345-4228-a2d1-0cf4ba237790.apk';a.size='11.04 MiB';}if(a.id==='mutabi'&&String(a.download||'').endsWith('/mutabi-1.3.0-23a13626-9154-4e64-a218-ed535cb4b40c.apk')){a.version='1.4';a.size='0.11 MiB';a.download=new URL('../downloads/Mutabi-1.4.apk',location.href).href;}if(a.id==='marsad'&&(String(a.download||'').endsWith('/marsad-0.1.36-182f0ed1-c835-4be8-8186-b13ebd0b8205.apk')||['0.1.36','0.1.64','0.1.65','0.1.66','0.1.67','0.1.68','0.1.69','0.1.70','0.1.71','0.1.72','0.1.73','0.1.74','0.1.75','0.1.76','0.1.77'].includes(String(a.version)))){a.version='0.1.78';a.size='6.42 MiB';a.download='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-marsad-0.1.78/Marsad_0.1.78.apk';}if(a.id==='sharafaldhrary'&&String(a.download||'').endsWith('/sharafaldhrary-2.0.4-e429d321-7eb7-43f9-8228-c5ba14223240.apk'))a.version='2.0.4';if(a.id==='mushaf'&&a.version==='2.29.10'&&['https://github.com/SalehAliAbuBaker/apps-portal/releases/latest/download/Mushaf_Abi_Amer.apk','https://github.com/SalehAliAbuBaker/apps-portal/releases/download/v2.29.10/Mushaf_Abi_Amer.apk'].includes(a.download)){a.version='2.29.16';a.size='190.58 MiB';a.download='https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-mushaf-2.29.16/Mushaf-Abi-Amr-2.29.16-build52.apk';}
-  if(a.id==='hadramiyyah'&&String(a.version)==='1.1.4'){a.download="https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-hadramiyyah-1.1.4/Hadramiyyah-1.1.4-github-signed.apk";a.size='19.50 MiB';}
-  const seed=published.apps.find(t=>t.ref===a.id);
-  const diwan=a.id==='diwan_alhaddad'&&['1.1.3','1.2.5'].includes(a.version)&&a.download;
-  const release={kind:'external',version:diwan?'1.2.6':String(a.version||''),size:diwan?'1.66 MiB':String(a.size||''),
-   download:diwan?'https://github.com/SalehAliAbuBaker/apps-portal/releases/download/app-diwan_alhaddad-1.2.6/diwan_alhaddad-1.2.6-7d0c6413-1e22-4943-9375-a315a7dfc6e0.apk':publicLink(a.download)};
-  const photos=(Array.isArray(a.images)?a.images:[]).map(publicLink).filter(Boolean).slice(0,10);
-  let text=String(a.description||'').replace(/(?:^|\s)الإصدار\s*[:：]\s*[vV]?[0-9]+(?:\.[0-9]+){1,4}[.،؛]?\s*$/u,'').trim();
-  const title=text.split(/\n\s*\n/)[0];
-  if(seed?.text&&(!text||text===seed.title))text=seed.text;
-  return {...seed,id:seed?.id||'portal-'+encodeURIComponent(a.id),name:a.name,ref:a.id,
-   aliases:seed?.aliases||[a.id],tone:seed?.tone||'#167250',group:seed?.group||(['hadramiyyah','zubad'].includes(a.id)?'faith':'tools'),icon:a.id==='hadramiyyah'&&seed?.icon?seed.icon:publicLink(a.icon)||seed?.icon||fallbackIcon,fromCloudflare:true,
-   text,title:title.length>85?title.slice(0,82)+'…':title||seed?.title||'',release,photos,shots:photos.length,
-   ios:a.id==='mushaf'?mushafIOS:a.id==='diwan_alhaddad'?new URL('../diwan-ios/',location.href).href:''};
- });
-}
 async function read(url,ms){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),ms);
@@ -394,27 +359,8 @@ async function read(url,ms){
   return await result.json();
  }finally{clearTimeout(timer)}
 }
-async function updateCatalog(force=false){
- if(running||(!force&&Date.now()-lastRefresh<15000))return;
- running=true;
- try{
-  const next=fromOriginal(await read(original+'/apps',8000));
-  const changed=JSON.stringify(next)!==JSON.stringify(apps);
-  apps=next;
-
-  if(changed){render();route()}
-  catalog.dataset.source='original';
-  $('#refresh-warning').hidden=true;
-  lastRefresh=Date.now();
- }catch{ $('#refresh-warning').hidden=false }
- finally{running=false}
-}
-$('#retry').onclick=()=>updateCatalog(true);
-updateCatalog();
-addEventListener('online',()=>updateCatalog(true));
-addEventListener('pageshow',e=>{if(e.persisted)updateCatalog(true)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCatalog()});
-setInterval(()=>{if(!document.hidden)updateCatalog()},65000);
+catalog.dataset.source='github';
+$('#refresh-warning').hidden=true;
 
 read('./profile.json',5000).then(p=>{
  const fields=['name','intro','location','bio','communityTitle','community','contact','email','rights','whatsapp'];
