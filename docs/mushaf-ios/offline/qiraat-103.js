@@ -1,0 +1,1 @@
+window.LOCAL_BOOKS["qiraat-103"]={};

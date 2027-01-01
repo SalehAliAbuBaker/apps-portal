@@ -1,0 +1,6 @@
+Data from quran-text and qiraat-ayah-map by Quran.ws, CC BY 4.0.
+https://github.com/quran-ws/quran-text
+https://github.com/quran-ws/qiraat-ayah-map/tree/076255281ec6f76241d7e901e27072733d02a18d
+Modified: printed Mulk verse boundary metadata and local marker mapping. Quran word strings unchanged.
+Page images: King Fahd Quran Printing Complex, archived douri-1.pdf, SHA256 918f24f92104407712224ebb0f3172f8c18f33dbddd1db85d16c3705e4644ea0.
+https://cdn.quran.ws/KFGQPC/resources/quran-qiraat/douri-1/douri-1.pdf
