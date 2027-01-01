@@ -228,8 +228,8 @@ function showApp(app){
  const copy=node('button','round');
  copy.title='نسخ رابط التطبيق';copy.setAttribute('aria-label',copy.title);copy.innerHTML=icon('copy');
  copy.onclick=async()=>{
-  const shareURL=app.ref==='hadramiyyah'?'https://salehaliabubaker.github.io/apps-portal/h/':'https://apps-portal.netlify.app/ar/#app/'+encodeURIComponent(app.ref||app.id);
-  try{await navigator.clipboard.writeText(shareURL);notify.textContent='نُسخ رابط التطبيق البديل؛ يمكنك مشاركته.'}
+  const shareURL=app.ref==='hadramiyyah'?'https://salehaliabubaker.github.io/apps-portal/h/':'https://salehaliabubaker.github.io/apps-portal/ar/#app/'+encodeURIComponent(app.ref||app.id);
+  try{await navigator.clipboard.writeText(shareURL);notify.textContent='نُسخ رابط التطبيق؛ يمكنك مشاركته.'}
   catch{notify.textContent=shareURL;notify.dir='auto'}
  };
  actions.append(copy);
