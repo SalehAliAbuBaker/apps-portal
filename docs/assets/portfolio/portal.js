@@ -226,7 +226,7 @@ function showApp(app){
   const guide=node('details','mushaf-ios-guide');
   const summary=node('summary','','لتثبيت التطبيق على الآيفون، اضغط هنا');
   const inner=node('div','mushaf-ios-content');
-  if(app.ios)inner.append(appLink('فتح التطبيق على الآيفون والآيباد',app.ios,'download'));else inner.append(appLink('معلومات نقل نسخة الآيفون','./mushaf/','download'));
+  if(app.ios)inner.append(appLink('فتح التطبيق على الآيفون والآيباد',app.ios,'download'));
   inner.append(node('p','','افتح الرابط في Safari، ثم اضغط «مشاركة» ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».'));
   inner.append(node('p','','للقراءة دون إنترنت: من إعدادات المصحف اختر «حفظ المحتوى الكامل دون إنترنت».'));
   guide.append(summary,inner);actions.after(guide);last=guide;
